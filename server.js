@@ -158,11 +158,10 @@ app.get('/api/auth/youtube/url', (req, res) => {
   const googleScopes = [
     'https://www.googleapis.com/auth/youtube.upload',
     'https://www.googleapis.com/auth/youtube.readonly',
-    'https://www.googleapis.com/auth/youtube',
-    'https://www.googleapis.com/auth/blogger',
-    'https://www.googleapis.com/auth/business.manage'
+    'https://www.googleapis.com/auth/youtube'
   ].join(' ');
 
+  // Keep only YouTube scopes and omit login_hint so Google always shows the Brand Account channel chooser.
   const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
     new URLSearchParams({
       client_id: clientId,
@@ -171,7 +170,6 @@ app.get('/api/auth/youtube/url', (req, res) => {
       scope: googleScopes,
       access_type: 'offline',
       prompt: 'select_account consent',
-      login_hint: 'hotel.lexatrip@gmail.com',
       state: destId
     }).toString();
 
@@ -221,11 +219,9 @@ app.get(['/api/auth/blogger/url', '/api/auth/google/url'], (req, res) => {
   res.json({ authUrl, clientId, redirectUri, destinationId: destId });
 });
 
-// 1-Click Connect Hub for All 15 YouTube Brand Channels + Blogger Master
-app.get('/api/auth/youtube/connect-all', (req, res) => {
-  const dests = db.getDestinations ? db.getDestinations() : [];
+function getYoutubeConnectStatuses(dests) {
   const seenChannels = new Map();
-  for (const d of dests) {
+  for (const d of (dests || [])) {
     const cid = d.channels?.youtube?.credentials?.channelId;
     if (!cid || seenChannels.has(cid)) continue;
     const creds = d.channels.youtube.credentials;
@@ -234,29 +230,49 @@ app.get('/api/auth/youtube/connect-all', (req, res) => {
       : !!(creds.refreshToken && creds.authorizedChannelId === cid);
     seenChannels.set(cid, { id: d.id, slug: d.slug, name: d.name, channelId: cid, handle: d.channels.youtube.handle || '', connected });
   }
+  return Array.from(seenChannels.values());
+}
+
+// 1-Click Connect Hub for All 15 YouTube Brand Channels + Blogger Master
+app.get('/api/auth/youtube/connect-all', (req, res) => {
+  const dests = db.getDestinations ? db.getDestinations() : [];
+  const channelsList = getYoutubeConnectStatuses(dests);
+  const pendingList = channelsList.filter(c => !c.connected);
+  const nextPending = pendingList[0] || null;
   const hasBloggerMaster = !!(dests.find(d => d.channels?.blogger?.credentials?.bloggerAuthorized)?.channels?.blogger?.credentials?.refreshToken);
-  const rows = Array.from(seenChannels.values()).map(c => `
+  const rows = channelsList.map(c => `
     <tr>
       <td style="padding:10px;border-bottom:1px solid #334155;"><b>${c.name}</b><br/><small style="color:#94a3b8;">${c.handle} (${c.channelId})</small></td>
       <td style="padding:10px;border-bottom:1px solid #334155;">${c.connected ? '<span style="color:#22c55e;font-weight:bold;">✅ Connected</span>' : '<span style="color:#f59e0b;">⏳ Pending</span>'}</td>
       <td style="padding:10px;border-bottom:1px solid #334155;"><a href="/api/auth/youtube/url?destinationId=${encodeURIComponent(c.slug)}&redirect=1" style="background:#ef4444;color:#fff;padding:7px 14px;border-radius:6px;text-decoration:none;font-size:13px;">Connect Channel</a></td>
     </tr>`).join('');
 
+  const nextBtnHtml = nextPending
+    ? `<a href="/api/auth/youtube/url?destinationId=${encodeURIComponent(nextPending.slug)}&redirect=1" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;">⚡ Connect Next (${pendingList.length} Left): ${nextPending.slug}</a>`
+    : `<span style="color:#22c55e;font-weight:bold;">🎉 All ${channelsList.length} YouTube Channels Connected!</span>`;
+
   res.send(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>LexaTrip Google OAuth Hub</title></head>
   <body style="font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;max-width:860px;margin:30px auto;padding:20px;">
     <h2>LexaTrip Google OAuth Hub (Blogger + 15 YouTube Channels)</h2>
-    <div style="background:#1e293b;padding:16px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="background:#1e293b;padding:16px;border-radius:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <div>
         <b>📝 Blogger Master (All 21 Blogs — infolexatrip@gmail.com)</b><br/>
         <small style="color:#94a3b8;">Status: ${hasBloggerMaster ? '✅ Authorized for all 21 blogs' : '⏳ Click once with infolexatrip@gmail.com to connect all 21 blogs'}</small>
       </div>
       <a href="/api/auth/blogger/url?redirect=1" style="background:#f97316;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;">Connect All 21 Blogs</a>
     </div>
+    <div style="background:#1e293b;padding:14px 16px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <b>⚡ Fast Connect Queue (1-by-1 Brand Channel)</b><br/>
+        <small style="color:#94a3b8;">Google requires selecting each Brand Account once — pick the matching city channel name on the Brand Account screen.</small>
+      </div>
+      ${nextBtnHtml}
+    </div>
     <table style="width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;">
       <thead><tr style="background:#334155;text-align:left;"><th style="padding:10px;">YouTube Channel</th><th style="padding:10px;">Status</th><th style="padding:10px;">Action (Pick matching Brand Channel)</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <p style="margin-top:16px;"><a href="/" style="color:#60a5fa;">← Return to Dashboard</a></p>
+    <p style="margin-top:16px;"><a href="/legacy/" style="color:#60a5fa;">← Return to Social OS Dashboard</a></p>
   </body></html>`);
 });
 
@@ -383,7 +399,25 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
       console.warn('[YouTube OAuth Callback] Channel lookup warning:', ytErr.message);
     }
 
-    const isMasterChannel = !authorizedChannelId || authorizedChannelId === 'UCGoH0bF9aH2MVV0RupzsGqQ' || destId === 'jaisalmer' || destId === 'dest_jaisalmer';
+    const requestedDest = allDestinations.find(d => d.id === destId || d.id === `dest_${destId}` || d.slug === destId);
+    const expectedCid = requestedDest?.channels?.youtube?.credentials?.channelId;
+    const requestingSpecificChannel = expectedCid && expectedCid !== 'UCGoH0bF9aH2MVV0RupzsGqQ' && destId !== 'jaisalmer' && destId !== 'dest_jaisalmer';
+
+    if (requestingSpecificChannel && authorizedChannelId && authorizedChannelId !== expectedCid) {
+      return res.send(`
+        <div style="font-family: sans-serif; text-align: center; padding: 40px;">
+          <h2 style="color: #dc2626;">⚠️ Wrong YouTube Channel Selected!</h2>
+          <p>Requested: <b>${requestedDest.name}</b> (${expectedCid})</p>
+          <p>Google returned: <b>${authorizedChannelTitle || 'Unknown'}</b> (${authorizedChannelId})</p>
+          <p>Please pick <b>hotel.lexatrip@gmail.com</b> and then choose the matching <b>Brand Account</b> for <b>${requestedDest.name}</b>.</p>
+          <br/>
+          <a href="/api/auth/youtube/url?destinationId=${encodeURIComponent(requestedDest.slug || destId)}&redirect=1" style="background: #ef4444; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; margin-right: 10px;">Try ${requestedDest.slug || destId} Again</a>
+          <a href="/api/auth/youtube/connect-all" style="background: #475569; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Back to Connect Hub</a>
+        </div>
+      `);
+    }
+
+    const isMasterChannel = !requestingSpecificChannel && (!authorizedChannelId || authorizedChannelId === 'UCGoH0bF9aH2MVV0RupzsGqQ' || destId === 'jaisalmer' || destId === 'dest_jaisalmer');
     if (isMasterChannel) {
       googleMasterAuth.setMasterTokens({
         clientId,
@@ -461,14 +495,21 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
       }
     }
 
+    const updatedStatuses = getYoutubeConnectStatuses(db.getDestinations ? db.getDestinations() : allDestinations);
+    const nextPending = updatedStatuses.find(c => !c.connected);
+    const nextBtn = nextPending
+      ? `<a href="/api/auth/youtube/url?destinationId=${encodeURIComponent(nextPending.slug)}&redirect=1" style="background: #16a34a; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; margin-right: 10px;">⚡ Next Pending: ${nextPending.name}</a>`
+      : '';
+
     res.send(`
       <div style="font-family: sans-serif; text-align: center; padding: 40px;">
         <h2 style="color: #16a34a;">✅ YouTube Channel Connected!</h2>
         <p>Channel: <b>${authorizedChannelTitle || dest?.name || destId}</b> (${authorizedChannelId || 'Verified'})</p>
         <p>Permanent Refresh Token saved across <b>${updatedDestCount}</b> matching destination(s).</p>
         <br/>
-        <a href="/api/auth/youtube/connect-all" style="background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; margin-right: 10px;">Connect Next Channel</a>
-        <a href="/" style="background: #475569; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Dashboard</a>
+        ${nextBtn}
+        <a href="/api/auth/youtube/connect-all" style="background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; margin-right: 10px;">Connect Hub</a>
+        <a href="/legacy/" style="background: #475569; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Dashboard</a>
       </div>
     `);
   } catch (err) {
