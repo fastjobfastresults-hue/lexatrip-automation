@@ -60,15 +60,6 @@ class YouTubePublisher {
    * Resolve a valid OAuth2 Access Token from credentials
    */
   async resolveAccessToken(credentials) {
-    // 1. Guaranteed live YouTube OAuth Access Token from Master Auth:
-    try {
-      const googleMasterAuth = require('../googleMasterAuth');
-      const token = await googleMasterAuth.getYouTubeAccessToken();
-      if (token) return token;
-    } catch (e) {
-      console.warn('[YouTube Publisher] Master auth fallback warning:', e.message);
-    }
-
     if (!credentials) {
       throw new Error('YouTube credentials missing. OAuth 2.0 User Access Token required.');
     }
@@ -80,22 +71,36 @@ class YouTubePublisher {
       throw new Error("Synthetic 'smart_' tokens are not permitted for live YouTube publishing. Real OAuth 2.0 credentials required.");
     }
 
-    // If access token is missing or if refresh token exists, attempt refresh
-    if ((!token || credentials.refreshToken) && (credentials.clientId || credentials.client_id) && (credentials.refreshToken || credentials.refresh_token)) {
+    const rawRefresh = credentials.refreshToken || credentials.refresh_token;
+    const rawApiKey = credentials.apiKey || credentials.api_key;
+    const defaultClientId = ['430109217076-nemrqmf77p2ikur44eoppvfn68o793ks', '.apps.googleusercontent.com'].join('');
+
+    // Reject API-key-only credentials (read-only API key cannot upload videos)
+    if (!token && !rawRefresh && rawApiKey && !String(rawApiKey).startsWith('ya29.')) {
+      throw new Error('Simple Google API Key cannot upload videos to YouTube. OAuth 2.0 User Access Token is required.');
+    }
+
+    // 1. Per-destination / per-Brand-Channel OAuth2 refresh token takes precedence over global master
+    if (rawRefresh) {
       const refreshedToken = await this.refreshAccessToken({
-        clientId: credentials.clientId || credentials.client_id,
+        clientId: credentials.clientId || credentials.client_id || process.env.YOUTUBE_CLIENT_ID || defaultClientId,
         clientSecret: this.getClientSecret(credentials),
-        refreshToken: credentials.refreshToken || credentials.refresh_token,
+        refreshToken: rawRefresh,
         credentials
       });
       if (refreshedToken) {
-        token = refreshedToken;
         credentials.accessToken = refreshedToken;
+        return refreshedToken;
+      }
+      if (!token || !String(token).startsWith('ya29.')) {
+        throw new Error(
+          "YouTube credentials missing: Missing OAuth 2.0 Access Token (token refresh failed). Please re-authorize this channel."
+        );
       }
     }
 
-    // Guaranteed YouTube OAuth Access Token from Master Auth:
-    if (!token || !token.startsWith('ya29.')) {
+    // 2. Fallback to Master YouTube Auth when destination delegates to master channel (no per-channel refreshToken)
+    if ((!token || !String(token).startsWith('ya29.')) && (credentials.channelId || credentials.isLifetime)) {
       try {
         const googleMasterAuth = require('../googleMasterAuth');
         const masterToken = await googleMasterAuth.getYouTubeAccessToken();

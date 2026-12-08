@@ -175,27 +175,33 @@ app.get('/api/auth/youtube/url', (req, res) => {
       state: destId
     }).toString();
 
+  if (req.query.redirect === '1' || req.query.redirect === 'true') {
+    return res.redirect(authUrl);
+  }
   res.json({ authUrl, clientId, redirectUri, destinationId: destId });
 });
 
 // Unified Google / Blogger OAuth URL Alias
 app.get(['/api/auth/blogger/url', '/api/auth/google/url'], (req, res) => {
-  const destId = req.query.destinationId || 'dest_jaisalmer';
+  const isBloggerOnly = req.path.includes('/blogger/') && !req.query.destinationId;
+  const destId = req.query.destinationId || (isBloggerOnly ? 'blogger_master' : 'dest_jaisalmer');
   const dest = db.getDestination(destId) || db.getDestination('jaisalmer') || db.getDestination('dest_jaisalmer');
   const ytCreds = dest?.channels?.youtube?.credentials || {};
   const defaultClientId = ['430109217076-nemrqmf77p2ikur44eoppvfn68o793ks', '.apps.googleusercontent.com'].join('');
   const clientId = ytCreds.clientId || process.env.YOUTUBE_CLIENT_ID || defaultClientId;
-  
+
   const host = req.get('host') || 'localhost:3800';
   const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
   const redirectUri = `${protocol}://${host}/api/auth/youtube/callback`;
 
-  const googleScopes = [
-    'https://www.googleapis.com/auth/youtube.upload',
-    'https://www.googleapis.com/auth/youtube.readonly',
-    'https://www.googleapis.com/auth/youtube',
-    'https://www.googleapis.com/auth/blogger'
-  ].join(' ');
+  const googleScopes = isBloggerOnly
+    ? 'https://www.googleapis.com/auth/blogger'
+    : [
+        'https://www.googleapis.com/auth/youtube.upload',
+        'https://www.googleapis.com/auth/youtube.readonly',
+        'https://www.googleapis.com/auth/youtube',
+        'https://www.googleapis.com/auth/blogger'
+      ].join(' ');
 
   const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
     new URLSearchParams({
@@ -205,11 +211,53 @@ app.get(['/api/auth/blogger/url', '/api/auth/google/url'], (req, res) => {
       scope: googleScopes,
       access_type: 'offline',
       prompt: 'select_account consent',
-      login_hint: 'hotel.lexatrip@gmail.com',
+      login_hint: req.query.login_hint || (isBloggerOnly ? 'infolexatrip@gmail.com' : 'hotel.lexatrip@gmail.com'),
       state: destId
     }).toString();
 
+  if (req.query.redirect === '1' || req.query.redirect === 'true') {
+    return res.redirect(authUrl);
+  }
   res.json({ authUrl, clientId, redirectUri, destinationId: destId });
+});
+
+// 1-Click Connect Hub for All 15 YouTube Brand Channels + Blogger Master
+app.get('/api/auth/youtube/connect-all', (req, res) => {
+  const dests = db.getDestinations ? db.getDestinations() : [];
+  const seenChannels = new Map();
+  for (const d of dests) {
+    const cid = d.channels?.youtube?.credentials?.channelId;
+    if (!cid || seenChannels.has(cid)) continue;
+    const creds = d.channels.youtube.credentials;
+    const connected = cid === 'UCGoH0bF9aH2MVV0RupzsGqQ'
+      ? !!(creds.refreshToken || process.env.GOOGLE_REFRESH_TOKEN || googleMasterAuth.youtubeRefreshToken)
+      : !!(creds.refreshToken && creds.authorizedChannelId === cid);
+    seenChannels.set(cid, { id: d.id, slug: d.slug, name: d.name, channelId: cid, handle: d.channels.youtube.handle || '', connected });
+  }
+  const hasBloggerMaster = !!(dests.find(d => d.channels?.blogger?.credentials?.bloggerAuthorized)?.channels?.blogger?.credentials?.refreshToken);
+  const rows = Array.from(seenChannels.values()).map(c => `
+    <tr>
+      <td style="padding:10px;border-bottom:1px solid #334155;"><b>${c.name}</b><br/><small style="color:#94a3b8;">${c.handle} (${c.channelId})</small></td>
+      <td style="padding:10px;border-bottom:1px solid #334155;">${c.connected ? '<span style="color:#22c55e;font-weight:bold;">✅ Connected</span>' : '<span style="color:#f59e0b;">⏳ Pending</span>'}</td>
+      <td style="padding:10px;border-bottom:1px solid #334155;"><a href="/api/auth/youtube/url?destinationId=${encodeURIComponent(c.slug)}&redirect=1" style="background:#ef4444;color:#fff;padding:7px 14px;border-radius:6px;text-decoration:none;font-size:13px;">Connect Channel</a></td>
+    </tr>`).join('');
+
+  res.send(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>LexaTrip Google OAuth Hub</title></head>
+  <body style="font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;max-width:860px;margin:30px auto;padding:20px;">
+    <h2>LexaTrip Google OAuth Hub (Blogger + 15 YouTube Channels)</h2>
+    <div style="background:#1e293b;padding:16px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <b>📝 Blogger Master (All 21 Blogs — infolexatrip@gmail.com)</b><br/>
+        <small style="color:#94a3b8;">Status: ${hasBloggerMaster ? '✅ Authorized for all 21 blogs' : '⏳ Click once with infolexatrip@gmail.com to connect all 21 blogs'}</small>
+      </div>
+      <a href="/api/auth/blogger/url?redirect=1" style="background:#f97316;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;">Connect All 21 Blogs</a>
+    </div>
+    <table style="width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;">
+      <thead><tr style="background:#334155;text-align:left;"><th style="padding:10px;">YouTube Channel</th><th style="padding:10px;">Status</th><th style="padding:10px;">Action (Pick matching Brand Channel)</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p style="margin-top:16px;"><a href="/" style="color:#60a5fa;">← Return to Dashboard</a></p>
+  </body></html>`);
 });
 
 app.get('/api/auth/youtube/callback', async (req, res) => {
@@ -247,52 +295,139 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
 
     const { access_token, refresh_token, expires_in } = tokenRes.data;
     const tokenExpiryIso = new Date(Date.now() + (expires_in || 3600) * 1000).toISOString();
-
-    googleMasterAuth.setMasterTokens({
-      clientId,
-      clientSecret,
-      refreshToken: refresh_token || undefined,
-      accessToken: access_token,
-      expiresIn: expires_in
-    });
-
     const allDestinations = db.getDestinations ? db.getDestinations() : (dest ? [dest] : []);
     let updatedDestCount = 0;
+
+    if (destId === 'blogger_master') {
+      googleMasterAuth.setMasterTokens({
+        clientId,
+        clientSecret,
+        refreshToken: refresh_token || undefined,
+        accessToken: access_token,
+        expiresIn: expires_in,
+        target: 'blogger'
+      });
+
+      let writableBlogs = [];
+      try {
+        const bRes = await axios.get('https://www.googleapis.com/blogger/v3/users/self/blogs', {
+          headers: { Authorization: `Bearer ${access_token}` },
+          timeout: 10000
+        });
+        writableBlogs = bRes.data?.items || [];
+      } catch (bErr) {
+        console.warn('[Blogger OAuth Callback] self/blogs check:', bErr.message);
+      }
+
+      for (const targetDest of allDestinations) {
+        if (!targetDest?.channels?.blogger) continue;
+        targetDest.channels.blogger.credentials = {
+          ...targetDest.channels.blogger.credentials,
+          accessToken: access_token,
+          refreshToken: refresh_token || targetDest.channels.blogger.credentials?.refreshToken,
+          clientId,
+          clientSecret,
+          tokenExpiry: tokenExpiryIso,
+          publishMethod: 'api',
+          bloggerAuthorized: true,
+          isLifetime: true
+        };
+        db.saveDestination(targetDest);
+        updatedDestCount++;
+      }
+
+      try {
+        const allData = db.getData ? db.getData() : null;
+        const blogAcc = allData?.accounts?.find(a => a.id === 'acc_blog' || a.platform === 'blog');
+        if (blogAcc) {
+          blogAcc.credentials = {
+            ...blogAcc.credentials,
+            accessToken: access_token,
+            refreshToken: refresh_token || blogAcc.credentials?.refreshToken,
+            clientId,
+            clientSecret,
+            publishMethod: 'api',
+            isLifetime: true
+          };
+          db.saveData(allData);
+        }
+      } catch (syncErr) {
+        console.warn('[Blogger OAuth Callback] Global sync warning:', syncErr.message);
+      }
+
+      return res.send(`
+        <div style="font-family: sans-serif; text-align: center; padding: 40px;">
+          <h2 style="color: #16a34a;">✅ Google Blogger Master Connected!</h2>
+          <p>Verified <b>${writableBlogs.length}</b> writable Blogger blogs under this Google account and synced across <b>${updatedDestCount}</b> destinations.</p>
+          <br/>
+          <a href="/api/auth/youtube/connect-all" style="background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Open Google OAuth Hub</a>
+        </div>
+      `);
+    }
+
+    // YouTube OAuth flow: inspect exact Brand Channel chosen by user
+    let authorizedChannelId = null;
+    let authorizedChannelTitle = null;
+    try {
+      const chRes = await axios.get('https://www.googleapis.com/youtube/v3/channels', {
+        params: { part: 'snippet', mine: true },
+        headers: { Authorization: `Bearer ${access_token}` },
+        timeout: 10000
+      });
+      const ch = chRes.data?.items?.[0];
+      if (ch) {
+        authorizedChannelId = ch.id;
+        authorizedChannelTitle = ch.snippet?.title;
+      }
+    } catch (ytErr) {
+      console.warn('[YouTube OAuth Callback] Channel lookup warning:', ytErr.message);
+    }
+
+    const isMasterChannel = !authorizedChannelId || authorizedChannelId === 'UCGoH0bF9aH2MVV0RupzsGqQ' || destId === 'jaisalmer' || destId === 'dest_jaisalmer';
+    if (isMasterChannel) {
+      googleMasterAuth.setMasterTokens({
+        clientId,
+        clientSecret,
+        refreshToken: refresh_token || undefined,
+        accessToken: access_token,
+        expiresIn: expires_in,
+        target: 'youtube'
+      });
+    }
+
     for (const targetDest of allDestinations) {
       if (!targetDest?.channels) continue;
+      const ytCid = targetDest.channels?.youtube?.credentials?.channelId;
+      const matchesRequestedDest = targetDest.id === destId || targetDest.id === `dest_${destId}` || targetDest.slug === destId;
+      const matchesChannel = authorizedChannelId ? ytCid === authorizedChannelId : matchesRequestedDest;
+      const shouldUpdateYouTube = isMasterChannel
+        ? (!ytCid || ytCid === 'UCGoH0bF9aH2MVV0RupzsGqQ' || matchesRequestedDest)
+        : (matchesChannel || matchesRequestedDest);
+
       let changed = false;
-      if (targetDest.channels.youtube) {
+      if (targetDest.channels.youtube && shouldUpdateYouTube) {
         targetDest.channels.youtube.credentials = {
           ...targetDest.channels.youtube.credentials,
           accessToken: access_token,
           refreshToken: refresh_token || targetDest.channels.youtube.credentials?.refreshToken,
           clientId,
           clientSecret,
+          authorizedChannelId: authorizedChannelId || ytCid,
+          authorizedChannelTitle: authorizedChannelTitle || targetDest.channels.youtube.credentials?.authorizedChannelTitle,
           tokenExpiry: tokenExpiryIso,
           isLifetime: true
         };
         changed = true;
       }
-      if (targetDest.channels.blogger) {
+      if (isMasterChannel && targetDest.channels.blogger && !targetDest.channels.blogger.credentials?.bloggerAuthorized) {
         targetDest.channels.blogger.credentials = {
           ...targetDest.channels.blogger.credentials,
           accessToken: access_token,
-          refreshToken: refresh_token || targetDest.channels.blogger.credentials?.refreshToken || targetDest.channels.youtube?.credentials?.refreshToken,
+          refreshToken: refresh_token || targetDest.channels.blogger.credentials?.refreshToken,
           clientId,
           clientSecret,
           tokenExpiry: tokenExpiryIso,
           publishMethod: 'api',
-          isLifetime: true
-        };
-        changed = true;
-      }
-      if (targetDest.channels.google_business) {
-        targetDest.channels.google_business.credentials = {
-          ...targetDest.channels.google_business.credentials,
-          accessToken: access_token,
-          refreshToken: refresh_token || targetDest.channels.google_business.credentials?.refreshToken || targetDest.channels.youtube?.credentials?.refreshToken,
-          clientId,
-          clientSecret,
           isLifetime: true
         };
         changed = true;
@@ -303,48 +438,37 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
       }
     }
 
-    // Sync global account in data.json
-    try {
-      const allData = db.getData ? db.getData() : null;
-      if (allData && allData.accounts) {
-        const blogAcc = allData.accounts.find(a => a.id === 'acc_blog' || a.platform === 'blog');
-        if (blogAcc) {
-          blogAcc.credentials = {
-            ...blogAcc.credentials,
-            accessToken: access_token,
-            refreshToken: refresh_token || blogAcc.credentials?.refreshToken,
-            clientId,
-            clientSecret,
-            blogId: blogAcc.credentials?.blogId || '4024327205805487932',
-            blogUrl: blogAcc.credentials?.blogUrl || 'https://lexatripjaisalmer.blogspot.com/',
-            publishMethod: 'api',
-            isLifetime: true
-          };
+    // Sync global account in data.json when Master Jaisalmer updates
+    if (isMasterChannel) {
+      try {
+        const allData = db.getData ? db.getData() : null;
+        if (allData && allData.accounts) {
+          const ytAcc = allData.accounts.find(a => a.id === 'acc_youtube' || a.platform === 'youtube');
+          if (ytAcc) {
+            ytAcc.credentials = {
+              ...ytAcc.credentials,
+              accessToken: access_token,
+              refreshToken: refresh_token || ytAcc.credentials?.refreshToken,
+              clientId,
+              clientSecret,
+              isLifetime: true
+            };
+          }
+          db.saveData(allData);
         }
-        const ytAcc = allData.accounts.find(a => a.id === 'acc_youtube' || a.platform === 'youtube');
-        if (ytAcc) {
-          ytAcc.credentials = {
-            ...ytAcc.credentials,
-            accessToken: access_token,
-            refreshToken: refresh_token || ytAcc.credentials?.refreshToken,
-            clientId,
-            clientSecret,
-            isLifetime: true
-          };
-        }
-        db.saveData(allData);
+      } catch (syncErr) {
+        console.warn('[Google OAuth Callback] Global sync warning:', syncErr.message);
       }
-    } catch (syncErr) {
-      console.warn('[Google OAuth Callback] Global sync warning:', syncErr.message);
     }
 
     res.send(`
       <div style="font-family: sans-serif; text-align: center; padding: 40px;">
-        <h2 style="color: #16a34a;">✅ Google Cloud Services (YouTube Shorts + Blogger API v3) Connected!</h2>
-        <p>Permanent Refresh Token has been saved across <b>${updatedDestCount}</b> destinations and active master auth.</p>
-        <p>Shorts, Reels & Blogger Articles can now publish with automatic refresh.</p>
+        <h2 style="color: #16a34a;">✅ YouTube Channel Connected!</h2>
+        <p>Channel: <b>${authorizedChannelTitle || dest?.name || destId}</b> (${authorizedChannelId || 'Verified'})</p>
+        <p>Permanent Refresh Token saved across <b>${updatedDestCount}</b> matching destination(s).</p>
         <br/>
-        <a href="/" style="background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Go to Dashboard</a>
+        <a href="/api/auth/youtube/connect-all" style="background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; margin-right: 10px;">Connect Next Channel</a>
+        <a href="/" style="background: #475569; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Dashboard</a>
       </div>
     `);
   } catch (err) {

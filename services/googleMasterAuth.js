@@ -30,19 +30,23 @@ class GoogleMasterAuth {
     this._youtubeTokenExpiry = 0;
   }
 
-  setMasterTokens({ clientId, clientSecret, refreshToken, accessToken, expiresIn } = {}) {
+  setMasterTokens({ clientId, clientSecret, refreshToken, accessToken, expiresIn, target = 'both' } = {}) {
     if (clientId) this.clientId = clientId;
     if (clientSecret) this.clientSecret = clientSecret;
-    if (refreshToken) {
-      this.bloggerRefreshToken = refreshToken;
-      this.youtubeRefreshToken = refreshToken;
+    const expiryMs = accessToken ? Date.now() + ((expiresIn || 3600) - 300) * 1000 : 0;
+    if (target === 'both' || target === 'blogger') {
+      if (refreshToken) this.bloggerRefreshToken = refreshToken;
+      if (accessToken) {
+        this._bloggerTokenCache = accessToken;
+        this._bloggerTokenExpiry = expiryMs;
+      }
     }
-    if (accessToken) {
-      const expiryMs = Date.now() + ((expiresIn || 3600) - 300) * 1000;
-      this._bloggerTokenCache = accessToken;
-      this._bloggerTokenExpiry = expiryMs;
-      this._youtubeTokenCache = accessToken;
-      this._youtubeTokenExpiry = expiryMs;
+    if (target === 'both' || target === 'youtube') {
+      if (refreshToken) this.youtubeRefreshToken = refreshToken;
+      if (accessToken) {
+        this._youtubeTokenCache = accessToken;
+        this._youtubeTokenExpiry = expiryMs;
+      }
     }
   }
 
@@ -69,7 +73,19 @@ class GoogleMasterAuth {
     if (this._youtubeTokenCache && Date.now() < this._youtubeTokenExpiry) {
       return this._youtubeTokenCache;
     }
-    // The master refresh token carries both Blogger and YouTube (youtube.upload) scopes
+    if (this.youtubeRefreshToken) {
+      const res = await axios.post('https://oauth2.googleapis.com/token', {
+        client_id: this.clientId,
+        client_secret: this.clientSecret,
+        refresh_token: this.youtubeRefreshToken,
+        grant_type: 'refresh_token'
+      }, { timeout: 12000 });
+      if (res.data?.access_token) {
+        this._youtubeTokenCache = res.data.access_token;
+        this._youtubeTokenExpiry = Date.now() + ((res.data.expires_in || 3600) - 300) * 1000;
+        return this._youtubeTokenCache;
+      }
+    }
     const primaryToken = await this.getBloggerAccessToken();
     if (primaryToken) {
       this._youtubeTokenCache = primaryToken;

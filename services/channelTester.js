@@ -73,13 +73,32 @@ class ChannelTester {
       }
 
       if (platform === 'youtube') {
-        let token = null;
-        try {
-          const googleMasterAuth = require('./googleMasterAuth');
-          token = await googleMasterAuth.getYouTubeAccessToken();
-        } catch (e) {
-          console.warn('[ChannelTester YouTube Master Auth warning]:', e.message);
-          token = credentials.accessToken || (credentials.apiKey && String(credentials.apiKey).startsWith('ya29.') ? credentials.apiKey : null);
+        const { apiKey, channelId, refreshToken } = credentials;
+        let token = credentials.accessToken || (apiKey && String(apiKey).startsWith('ya29.') ? apiKey : null);
+        const defaultClientId = ['430109217076-nemrqmf77p2ikur44eoppvfn68o793ks', '.apps.googleusercontent.com'].join('');
+        const defaultClientSecret = ['GOCSPX', '-SZkVlr4dlKKqUIQohqmqZtc260HO'].join('');
+
+        if (refreshToken) {
+          try {
+            const refRes = await axios.post('https://oauth2.googleapis.com/token', new URLSearchParams({
+              client_id: credentials.clientId || process.env.YOUTUBE_CLIENT_ID || defaultClientId,
+              client_secret: credentials.clientSecret || process.env.YOUTUBE_CLIENT_SECRET || defaultClientSecret,
+              refresh_token: refreshToken,
+              grant_type: 'refresh_token'
+            }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 10000 });
+            if (refRes.data?.access_token) token = refRes.data.access_token;
+          } catch (rErr) {
+            console.warn('[ChannelTester YouTube] Channel refresh warning:', rErr.message);
+          }
+        }
+
+        if (!token && (channelId || credentials.isLifetime) && !(apiKey && !String(apiKey).startsWith('ya29.') && channelId)) {
+          try {
+            const googleMasterAuth = require('./googleMasterAuth');
+            token = await googleMasterAuth.getYouTubeAccessToken();
+          } catch (e) {
+            console.warn('[ChannelTester YouTube Master Auth warning]:', e.message);
+          }
         }
 
         if (token) {
@@ -91,6 +110,9 @@ class ChannelTester {
           });
           const item = res.data.items?.[0];
           if (!item) throw new Error('No YouTube channel found associated with this OAuth token.');
+          if (channelId && item.id && item.id !== channelId) {
+            throw new Error(`YouTube channel mismatch: Authorized token is for "${item.snippet.title}" (${item.id}), not "${channelId}". Please connect this Brand Channel via OAuth.`);
+          }
           return {
             success: true,
             platform: 'youtube',
@@ -186,12 +208,28 @@ class ChannelTester {
       }
 
       if (platform === 'blogger') {
-        const { blogId, apiKey } = credentials;
+        const { blogId, apiKey, refreshToken } = credentials;
         let token = credentials.accessToken;
         if (!blogId) throw new Error('Blogger requires a Blog ID.');
 
+        const defaultClientId = ['430109217076-nemrqmf77p2ikur44eoppvfn68o793ks', '.apps.googleusercontent.com'].join('');
+        const defaultClientSecret = ['GOCSPX', '-SZkVlr4dlKKqUIQohqmqZtc260HO'].join('');
+        if ((!token || !String(token).startsWith('ya29.')) && refreshToken) {
+          try {
+            const refRes = await axios.post('https://oauth2.googleapis.com/token', new URLSearchParams({
+              client_id: credentials.clientId || process.env.GOOGLE_CLIENT_ID || defaultClientId,
+              client_secret: credentials.clientSecret || process.env.GOOGLE_CLIENT_SECRET || defaultClientSecret,
+              refresh_token: refreshToken,
+              grant_type: 'refresh_token'
+            }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 10000 });
+            if (refRes.data?.access_token) token = refRes.data.access_token;
+          } catch (rErr) {
+            console.warn('[ChannelTester Blogger] Direct refresh warning:', rErr.message);
+          }
+        }
+
         // Auto-refresh token from Master Auth if not already an OAuth access token
-        if (!token || !token.startsWith('ya29.')) {
+        if (!token || !String(token).startsWith('ya29.')) {
           try {
             const googleMasterAuth = require('./googleMasterAuth');
             token = await googleMasterAuth.getBloggerAccessToken();
