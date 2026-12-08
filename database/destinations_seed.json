@@ -187,7 +187,8 @@
         "handle": "https://www.facebook.com/61594050853686",
         "authType": "api_token",
         "credentials": {
-          "pageId": "1387953687723780"
+          "pageId": "1387953687723780",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -201,13 +202,15 @@
         "credentials": {
           "pageId": "1387953687723780",
           "instagramAccountId": "17841433524273801",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatripmountabu"
       },
       "linkedin": {
         "enabled": true,
@@ -1106,7 +1109,8 @@
         "enabled": true,
         "authType": "api_token",
         "credentials": {
-          "pageId": "1361009330428038"
+          "pageId": "1361009330428038",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -1120,13 +1124,15 @@
         "credentials": {
           "pageId": "1361009330428038",
           "instagramAccountId": "17841434417677202",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatripmunnar"
       },
       "linkedin": {
         "enabled": true,
@@ -1256,7 +1262,8 @@
         "enabled": true,
         "authType": "api_token",
         "credentials": {
-          "pageId": "1387213014467886"
+          "pageId": "1387213014467886",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -1270,13 +1277,15 @@
         "credentials": {
           "pageId": "1387213014467886",
           "instagramAccountId": "17841434237437029",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatripvaranasi"
       },
       "linkedin": {
         "enabled": true,
@@ -1559,7 +1568,8 @@
         "enabled": true,
         "authType": "api_token",
         "credentials": {
-          "pageId": "1415019615017383"
+          "pageId": "1415019615017383",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -1573,13 +1583,15 @@
         "credentials": {
           "pageId": "1415019615017383",
           "instagramAccountId": "17841434985697878",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatripranthambore"
       },
       "linkedin": {
         "enabled": true,
@@ -1692,7 +1704,8 @@
         "enabled": true,
         "authType": "api_token",
         "credentials": {
-          "pageId": "1288622184340792"
+          "pageId": "1288622184340792",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -1706,13 +1719,15 @@
         "credentials": {
           "pageId": "1288622184340792",
           "instagramAccountId": "17841434226455586",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatriprajasthan"
       },
       "linkedin": {
         "enabled": true,
@@ -1825,7 +1840,8 @@
         "enabled": true,
         "authType": "api_token",
         "credentials": {
-          "pageId": "1342898318900703"
+          "pageId": "1342898318900703",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -1839,13 +1855,15 @@
         "credentials": {
           "pageId": "1342898318900703",
           "instagramAccountId": "17841434034846448",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatripamritsar"
       },
       "linkedin": {
         "enabled": true,
@@ -1957,7 +1975,8 @@
         "enabled": true,
         "authType": "api_token",
         "credentials": {
-          "pageId": "1293968303804848"
+          "pageId": "1293968303804848",
+          "status": "connected"
         },
         "supports": [
           "post",
@@ -1971,13 +1990,15 @@
         "credentials": {
           "pageId": "1293968303804848",
           "instagramAccountId": "17841434259396990",
-          "businessAssetIgId": ""
+          "businessAssetIgId": "",
+          "status": "connected"
         },
         "supports": [
           "post",
           "carousel",
           "reel"
-        ]
+        ],
+        "handle": "@lexatripmysuru"
       },
       "linkedin": {
         "enabled": true,
