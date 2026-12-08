@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lexa Trip | Futuristic Multi-Destination Social OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            apple: {
+              bg: '#050508',
+              surface: 'rgba(255, 255, 255, 0.03)',
+              border: 'rgba(255, 255, 255, 0.08)',
+              gold: '#D4AF37',
+              goldLight: '#F5E6B3',
+              goldDark: '#8F6F1E'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-primary: #0F172A;
+      --bg-radial: radial-gradient(at 10% 10%, rgba(245, 158, 11, 0.08) 0px, transparent 45%), radial-gradient(at 90% 12%, rgba(59, 130, 246, 0.08) 0px, transparent 45%), radial-gradient(at 50% 80%, rgba(16, 185, 129, 0.06) 0px, transparent 55%);
+      --header-bg: rgba(15, 23, 42, 0.94);
+      --nav-bg: rgba(15, 23, 42, 0.96);
+      --card-bg: rgba(30, 41, 59, 0.72);
+      --card-elevated: rgba(30, 41, 59, 0.92);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-gold: #D4AF37;
+      --accent-glow: rgba(212, 175, 55, 0.22);
+      --shadow-card: 0 15px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F8FAFC;
+      --bg-radial: radial-gradient(at 10% 10%, rgba(217, 119, 6, 0.04) 0px, transparent 45%), radial-gradient(at 90% 12%, rgba(37, 99, 235, 0.04) 0px, transparent 45%), radial-gradient(at 50% 80%, rgba(16, 185, 129, 0.04) 0px, transparent 55%);
+      --header-bg: rgba(255, 255, 255, 0.96);
+      --nav-bg: rgba(248, 250, 252, 0.96);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-elevated: #FFFFFF;
+      --card-border: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --accent-gold: #B45309;
+      --accent-glow: rgba(180, 83, 9, 0.15);
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+    }
+
+    [data-theme="cyber"] {
+      --bg-primary: #060E18;
+      --bg-radial: radial-gradient(at 10% 10%, rgba(0, 240, 255, 0.12) 0px, transparent 45%), radial-gradient(at 90% 12%, rgba(16, 185, 129, 0.1) 0px, transparent 45%), radial-gradient(at 50% 80%, rgba(99, 102, 241, 0.08) 0px, transparent 55%);
+      --header-bg: rgba(6, 14, 24, 0.95);
+      --nav-bg: rgba(8, 18, 30, 0.96);
+      --card-bg: rgba(13, 27, 42, 0.8);
+      --card-elevated: rgba(15, 32, 50, 0.92);
+      --card-border: rgba(0, 240, 255, 0.25);
+      --text-primary: #E2E8F0;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-gold: #00F0FF;
+      --accent-glow: rgba(0, 240, 255, 0.25);
+      --shadow-card: 0 0 25px rgba(0, 240, 255, 0.12);
+    }
+
+    [data-theme="velvet"] {
+      --bg-primary: #0D0B18;
+      --bg-radial: radial-gradient(at 10% 10%, rgba(212, 175, 55, 0.12) 0px, transparent 45%), radial-gradient(at 90% 12%, rgba(168, 85, 247, 0.1) 0px, transparent 45%), radial-gradient(at 50% 80%, rgba(236, 72, 153, 0.06) 0px, transparent 55%);
+      --header-bg: rgba(13, 11, 24, 0.95);
+      --nav-bg: rgba(18, 15, 32, 0.96);
+      --card-bg: rgba(26, 22, 46, 0.8);
+      --card-elevated: rgba(32, 27, 56, 0.92);
+      --card-border: rgba(212, 175, 55, 0.25);
+      --text-primary: #FFF8E7;
+      --text-secondary: #D8B4FE;
+      --text-muted: #A855F7;
+      --accent-gold: #F5D061;
+      --accent-glow: rgba(245, 208, 97, 0.25);
+      --shadow-card: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image: var(--bg-radial);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .glass-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      border: 1px solid var(--card-border) !important;
+      box-shadow: var(--shadow-card) !important;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card-elevated {
+      background: var(--card-elevated) !important;
+      backdrop-filter: blur(40px) saturate(190%);
+      -webkit-backdrop-filter: blur(40px) saturate(190%);
+      border: 1px solid var(--card-border) !important;
+      box-shadow: var(--shadow-card) !important;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .apple-hero-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(40px) saturate(200%);
+      -webkit-backdrop-filter: blur(40px) saturate(200%);
+      border: 1px solid var(--card-border) !important;
+      box-shadow: var(--shadow-card) !important;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .apple-hero-card:hover {
+      border-color: var(--accent-gold) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 20px 45px var(--accent-glow) !important;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #F5E6B3 0%, #D4AF37 50%, #A97C19 100%);
+      color: #05060A;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gold-btn:hover {
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.45);
+      transform: translateY(-1px) scale(1.01);
+    }
+    .dest-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.08) 100%);
+      border-color: rgba(212, 175, 55, 0.7);
+      color: #FFF;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.2);
+    }
+    .matrix-chip.active {
+      border-color: rgba(212, 175, 55, 0.75);
+      background: rgba(212, 175, 55, 0.18);
+      color: #FFF;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+    }
+  
+    .active-nav-tab {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0.1) 100%) !important;
+      border: 1px solid rgba(212, 175, 55, 0.7) !important;
+      color: var(--text-primary) !important;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.25) !important;
+    }
+    .inactive-nav-tab {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+    .inactive-nav-tab:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+    }
+    .role-btn.active {
+      background: #D4AF37 !important;
+      color: #000 !important;
+      font-weight: 800 !important;
+    }
+
+    /* Day / Light Mode Overrides for Perfect Readability & Eye Comfort */
+    [data-theme="light"] .text-white {
+      color: #0F172A !important;
+    }
+    [data-theme="light"] .text-gray-200,
+    [data-theme="light"] .text-gray-300 {
+      color: #334155 !important;
+    }
+    [data-theme="light"] .text-gray-400 {
+      color: #64748B !important;
+    }
+    [data-theme="light"] header {
+      background-color: var(--header-bg) !important;
+      border-color: var(--card-border) !important;
+    }
+    [data-theme="light"] nav {
+      background-color: var(--nav-bg) !important;
+      border-color: var(--card-border) !important;
+    }
+    [data-theme="light"] .border-white\/10,
+    [data-theme="light"] .border-white\/5,
+    [data-theme="light"] .border-white\/20 {
+      border-color: #E2E8F0 !important;
+    }
+    [data-theme="light"] .bg-white\/\[0\.02\],
+    [data-theme="light"] .bg-white\/\[0\.03\],
+    [data-theme="light"] .bg-white\/\[0\.04\],
+    [data-theme="light"] .bg-white\/\[0\.06\] {
+      background-color: rgba(0, 0, 0, 0.03) !important;
+    }
+    [data-theme="light"] .inactive-nav-tab {
+      background: rgba(0, 0, 0, 0.03) !important;
+      color: #475569 !important;
+      border-color: #E2E8F0 !important;
+    }
+    [data-theme="light"] .inactive-nav-tab:hover {
+      background: rgba(0, 0, 0, 0.07) !important;
+      color: #0F172A !important;
+    }
+
+    /* Robotic Agent Mesh Styles & Keyframes */
+    .agent-node-card {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .agent-node-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 18px 36px -8px var(--accent-glow, rgba(0, 240, 255, 0.25));
+    }
+    .agent-node-active {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px var(--accent-glow, rgba(0, 240, 255, 0.35)) !important;
+    }
+    @keyframes packetFlow {
+      0% { left: -10%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+    .animate-packet-travel {
+      animation: packetFlow 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .theme-toggle-btn.active-theme-btn {
+      background-color: var(--accent-gold) !important;
+      color: #000000 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-apple-gold selection:text-black">
+
+  <!-- TOP HEADER (APPLE VISION / iOS 18 FLOATING DOCK) -->
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#06070B]/90 backdrop-blur-2xl px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center space-x-3.5">
+        <div onclick="triggerLogoUpload()" title="Click to upload custom brand logo" class="cursor-pointer group relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-600 via-apple-gold to-yellow-200 flex items-center justify-center text-apple-bg font-black text-xl shadow-lg shadow-amber-500/20 overflow-hidden border border-white/20">
+          <img id="brand-logo-img" class="w-full h-full object-cover hidden" alt="Brand Logo" />
+          <i id="brand-logo-icon" class="fa-solid fa-compass group-hover:scale-110 transition-transform"></i>
+          <div class="absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px]">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+        </div>
+        <input type="file" id="brand-logo-file" accept="image/*" class="hidden" onchange="uploadBrandLogo(event)" />
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-base font-extrabold tracking-tight text-white cursor-pointer hover:text-apple-gold transition" onclick="switchView('dashboard')">LEXA TRIP</h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-apple-gold/15 text-apple-gold border border-apple-gold/30 font-bold uppercase tracking-wider">Social OS</span>
+          </div>
+          <p class="text-[11px] text-gray-400">100+ Destinations ➔ 24/7 Multi-Channel Autopilot</p>
+        </div>
+      </div>
+
+      <!-- THREE-TIER ROLE SELECTOR (Admin / Vendor / Guest) -->
+      <div class="flex items-center bg-white/[0.04] border border-white/10 rounded-full p-1 text-xs">
+        <button onclick="switchRole('admin')" id="role-btn-admin" class="role-btn active px-3 py-1 rounded-full transition flex items-center space-x-1.5 font-bold">
+          <i class="fa-solid fa-crown text-xs"></i>
+          <span>👑 सुपर एडमिन</span>
+        </button>
+        <button onclick="switchRole('vendor')" id="role-btn-vendor" class="role-btn px-3 py-1 rounded-full text-gray-400 hover:text-white transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-handshake text-xs"></i>
+          <span>🤝 वेंडर पैनल</span>
+        </button>
+        <button onclick="switchRole('guest')" id="role-btn-guest" class="role-btn px-3 py-1 rounded-full text-gray-400 hover:text-white transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-globe text-xs"></i>
+          <span>🌐 गेस्ट व्यू</span>
+        </button>
+      </div>
+
+      <!-- MODERN PROFESSIONAL THEME SELECTOR (Day / Night / Cyber-Robot / Royal Velvet) -->
+      <div class="theme-switcher-bar flex items-center bg-white/[0.05] border border-white/10 rounded-full p-1 text-xs shadow-inner">
+        <button onclick="setAppTheme('light')" id="theme-btn-light" class="theme-toggle-btn px-2.5 py-1 rounded-full transition flex items-center space-x-1 font-semibold text-gray-400 hover:text-amber-500" title="डे मोड (Day Mode) — सुखद रोशनी व आँखों को सुकून">
+          <i class="fa-solid fa-sun text-amber-500"></i>
+          <span class="hidden sm:inline text-[11px]">दिन</span>
+        </button>
+        <button onclick="setAppTheme('dark')" id="theme-btn-dark" class="theme-toggle-btn px-2.5 py-1 rounded-full transition flex items-center space-x-1 font-semibold text-gray-400 hover:text-indigo-400" title="नाइट मोड (Midnight Slate) — गहरा व आरामदेह स्लेट">
+          <i class="fa-solid fa-moon text-indigo-400"></i>
+          <span class="hidden sm:inline text-[11px]">रात</span>
+        </button>
+        <button onclick="setAppTheme('cyber')" id="theme-btn-cyber" class="theme-toggle-btn px-2.5 py-1 rounded-full transition flex items-center space-x-1 font-semibold text-gray-400 hover:text-emerald-400" title="रोबोटिक एआई OS (Cybernetic Robot Mesh)">
+          <i class="fa-solid fa-robot text-emerald-400"></i>
+          <span class="hidden sm:inline text-[11px]">रोबोट</span>
+        </button>
+        <button onclick="setAppTheme('velvet')" id="theme-btn-velvet" class="theme-toggle-btn px-2.5 py-1 rounded-full transition flex items-center space-x-1 font-semibold text-gray-400 hover:text-amber-400" title="रॉयल वेल्वेट (Royal Velvet Gold)">
+          <i class="fa-solid fa-gem text-amber-400"></i>
+          <span class="hidden sm:inline text-[11px]">रॉयल</span>
+        </button>
+      </div>
+
+      <!-- Right Controls: Cloud Status & Telegram Bot -->
+      <div class="flex items-center space-x-2.5 text-xs">
+        <!-- LIVE WORK TOGGLE BUTTON -->
+        <button onclick="toggleLiveWorkDrawer()" id="btn-toggle-live-work" class="px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold transition flex items-center space-x-1.5 shadow-sm cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <i class="fa-solid fa-bolt"></i>
+          <span>⚡ लाइव वर्क (Live Work)</span>
+        </button>
+
+        <a href="https://t.me/lexatrip_auto_bot" target="_blank" class="px-3.5 py-1.5 rounded-full bg-[#229ED9]/15 hover:bg-[#229ED9]/25 text-[#229ED9] border border-[#229ED9]/30 font-bold transition flex items-center space-x-1.5 shadow-sm">
+          <i class="fa-brands fa-telegram"></i>
+          <span>@lexatrip_auto_bot</span>
+        </a>
+        <div id="user-auth-pill" onclick="openAdminProfileModal()" class="cursor-pointer flex items-center space-x-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-3 py-1.5 rounded-full transition group" title="Click to edit Administrator Profile">
+          <img id="user-auth-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" class="w-5 h-5 rounded-full object-cover border border-amber-400/40" />
+          <span class="text-gray-200 font-semibold text-xs hidden md:inline" id="user-auth-name">Lexa Admin</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- PRIMARY NAVIGATION DOCK (APPLE VISION STYLE FLOATING TABS) -->
+  <nav class="border-b border-white/10 bg-[#080910]/95 backdrop-blur-md px-6 py-2.5 sticky top-[57px] z-40">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto">
+      <div class="flex items-center space-x-2">
+        <button onclick="switchView('dashboard')" id="nav-tab-dashboard" class="nav-tab active-nav-tab px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2">
+          <i class="fa-solid fa-chart-pie text-apple-gold"></i>
+          <span>📊 लाइव डैशबोर्ड</span>
+        </button>
+        <button onclick="switchView('destinations')" id="nav-tab-destinations" class="nav-tab inactive-nav-tab px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>🗺️ डेस्टिनेशंस हब (100+)</span>
+        </button>
+        <button onclick="switchView('studio')" id="nav-tab-studio" class="nav-tab inactive-nav-tab px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>✨ 5-स्टेप स्टूडियो</span>
+        </button>
+        <button onclick="switchView('crm')" id="nav-tab-crm" class="nav-tab inactive-nav-tab px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2">
+          <i class="fa-solid fa-comments"></i>
+          <span>💬 सोशल CRM & लीड्स</span>
+        </button>
+        <button onclick="switchView('vault')" id="nav-tab-vault" class="nav-tab inactive-nav-tab px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 text-rose-300">
+          <i class="fa-solid fa-lock"></i>
+          <span>🔐 सीक्रेट API वॉल्ट</span>
+        </button>
+        <button onclick="switchView('meta-tg')" id="nav-tab-meta-tg" class="nav-tab inactive-nav-tab px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 text-cyan-300">
+          <i class="fa-solid fa-robot"></i>
+          <span>🤖 Meta.ai → Telegram</span>
+        </button>
+      </div>
+
+      <div class="flex items-center space-x-2 shrink-0">
+        <span class="text-[11px] text-gray-400 hidden lg:inline">सक्रिय:</span>
+        <select id="header-dest-selector" onchange="onHeaderDestinationChange(this.value)" class="bg-[#121420] text-amber-300 text-xs font-bold border border-amber-500/30 rounded-xl px-3 py-1.5 focus:outline-none">
+          <!-- Populated by JS -->
+        </select>
+        <button onclick="publishAllQueueNow()" class="gold-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center space-x-1.5 shadow-md">
+          <i class="fa-solid fa-bolt"></i>
+          <span>1-Click पब्लिश</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN DESTINATION WORKSPACE -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- 📊 VIEW 1: EXECUTIVE LIVE DASHBOARD (DEFAULT VIEW ON MAIN SCREEN)   -->
+    <!-- =================================================================== -->
+    <div id="view-dashboard" class="view-panel space-y-6">
+
+      <!-- 🤖 AUTONOMOUS AI AGENT SWARM & ROBOTIC DATA-FLOW MESH -->
+      <section id="ai-agent-swarm-mesh" class="apple-hero-card rounded-[26px] p-5 sm:p-6 relative overflow-hidden border transition-all duration-300">
+        <!-- Background Ambient Robotic Grid Glow -->
+        <div class="agent-mesh-ambient-glow absolute -top-24 -left-24 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 transition-all"></div>
+        <div class="agent-mesh-ambient-glow-2 absolute -bottom-24 -right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 transition-all"></div>
+
+        <!-- Section Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/10 relative z-10">
+          <div class="flex items-center space-x-3.5">
+            <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 via-emerald-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-cyan-500/25">
+              <i class="fa-solid fa-robot animate-bounce" style="animation-duration: 2.5s;"></i>
+              <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-black flex items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+              </span>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                <h2 class="text-base sm:text-lg font-black tracking-tight text-white flex items-center space-x-2">
+                  <span>🤖 स्वायत्त एआई एजेंट मेश</span>
+                  <span class="text-xs font-mono font-normal text-cyan-400 hidden sm:inline">[Autonomous Neural Swarm]</span>
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span>5 एजेंट्स लाइव सिंक्रनाइज़्ड</span>
+                </span>
+              </div>
+              <p class="text-xs text-gray-400 mt-0.5">
+                रियल-टाइम रोबोटिक पाइपलाइन: Telegram से फ़ोटो व SEO लेकर 8 सोशल नेटवर्क्स पर 100% ऑथेंटिक पब्लिशिंग
+              </p>
+            </div>
+          </div>
+
+          <!-- Controls: Trigger Data Flow Pulse & SFX Sound -->
+          <div class="flex items-center space-x-2">
+            <button onclick="triggerAgentSwarmPulse()" id="btn-pulse-agent-swarm" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-black font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition-all flex items-center space-x-2 active:scale-95 cursor-pointer">
+              <i class="fa-solid fa-bolt animate-pulse"></i>
+              <span>⚡ पल्स डेटा फ्लो (Pulse Data Flow)</span>
+            </button>
+            <button onclick="toggleAgentAudioSFX()" id="btn-agent-sfx" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-gray-200 font-bold text-xs transition flex items-center space-x-1.5" title="रोबोटिक साउंड इफेक्ट्स टॉगल करें">
+              <i id="agent-sfx-icon" class="fa-solid fa-volume-high text-cyan-400"></i>
+              <span id="agent-sfx-text" class="hidden sm:inline">SFX ऑन</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Interactive Robotic Agent Cards in Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 my-5 relative z-10">
+          
+          <!-- Agent 1: Sentinel (Telegram Ingest) -->
+          <div onclick="inspectAgentNode('sentinel')" id="agent-node-sentinel" class="agent-node-card rounded-2xl p-4 bg-white/[0.03] border border-cyan-500/30 hover:border-cyan-400 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform shadow-inner">
+                  <i class="fa-solid fa-satellite"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-mono font-bold flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+                  <span>LISTENING</span>
+                </span>
+              </div>
+              <h4 class="text-xs font-black text-white group-hover:text-cyan-300 transition">Agent Sentinel</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">टेलीग्राम इनजेस्टर रोबोट</p>
+              <div class="mt-2.5 text-[10px] text-gray-300 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">स्रोत:</span>
+                  <span class="font-mono text-cyan-300 truncate max-w-[100px]">@lexatripjaisalmer</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">पेलोड:</span>
+                  <span class="font-mono text-white">5 RAW Photos + SEO</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-cyan-400 font-bold">
+              <span>नोड 01</span>
+              <span>इनपुट रिसेप्टर ➔</span>
+            </div>
+          </div>
+
+          <!-- Agent 2: Cortex (Vision & SEO Neural Core) -->
+          <div onclick="inspectAgentNode('cortex')" id="agent-node-cortex" class="agent-node-card rounded-2xl p-4 bg-white/[0.03] border border-purple-500/30 hover:border-purple-400 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform shadow-inner">
+                  <i class="fa-solid fa-brain"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 text-[10px] font-mono font-bold flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                  <span>SYNTHESIZING</span>
+                </span>
+              </div>
+              <h4 class="text-xs font-black text-white group-hover:text-purple-300 transition">Agent Cortex</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">न्यूरल विज़न & SEO ब्रेन</p>
+              <div class="mt-2.5 text-[10px] text-gray-300 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">एआई मॉडल:</span>
+                  <span class="font-mono text-purple-300">Gemini 1.5 Pro</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">आस्पेक्ट रेशियो:</span>
+                  <span class="font-mono text-white">4:5 HD क्रॉपिंग</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-purple-400 font-bold">
+              <span>नोड 02</span>
+              <span>कंटेंट ट्रांसफॉर्म ➔</span>
+            </div>
+          </div>
+
+          <!-- Agent 3: Motion (FFmpeg Ultra HD Reels) -->
+          <div onclick="inspectAgentNode('motion')" id="agent-node-motion" class="agent-node-card rounded-2xl p-4 bg-white/[0.03] border border-amber-500/30 hover:border-amber-400 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform shadow-inner">
+                  <i class="fa-solid fa-film"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-mono font-bold flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                  <span>READY</span>
+                </span>
+              </div>
+              <h4 class="text-xs font-black text-white group-hover:text-amber-300 transition">Agent Motion</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">रील्स & वीडियो इंजन</p>
+              <div class="mt-2.5 text-[10px] text-gray-300 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">पाइपलाइन:</span>
+                  <span class="font-mono text-amber-300">FFmpeg Ultrafast</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">आउटपुट:</span>
+                  <span class="font-mono text-white">9:16 Ultra HD (8s)</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-amber-400 font-bold">
+              <span>नोड 03</span>
+              <span>मोशन रेंडर ➔</span>
+            </div>
+          </div>
+
+          <!-- Agent 4: Dispatcher (Graph API Broadcaster) -->
+          <div onclick="inspectAgentNode('dispatcher')" id="agent-node-dispatcher" class="agent-node-card rounded-2xl p-4 bg-white/[0.03] border border-emerald-500/30 hover:border-emerald-400 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform shadow-inner">
+                  <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-mono font-bold flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span>ROUTING</span>
+                </span>
+              </div>
+              <h4 class="text-xs font-black text-white group-hover:text-emerald-300 transition">Agent Dispatcher</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">मल्टी-चैनल ब्रॉडकास्टर</p>
+              <div class="mt-2.5 text-[10px] text-gray-300 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">टारगेट:</span>
+                  <span class="font-mono text-emerald-300 truncate max-w-[100px]">Page 1190728550800516</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">Instagram:</span>
+                  <span class="font-mono text-white">@lexatripjaisalmer</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-emerald-400 font-bold">
+              <span>नोड 04</span>
+              <span>लाइव पब्लिश ➔</span>
+            </div>
+          </div>
+
+          <!-- Agent 5: Aegis (Token Health & Anti-Spam Sentry) -->
+          <div onclick="inspectAgentNode('aegis')" id="agent-node-aegis" class="agent-node-card rounded-2xl p-4 bg-white/[0.03] border border-blue-500/30 hover:border-blue-400 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base group-hover:scale-110 transition-transform shadow-inner">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 text-[10px] font-mono font-bold flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                  <span>GUARDING</span>
+                </span>
+              </div>
+              <h4 class="text-xs font-black text-white group-hover:text-blue-300 transition">Agent Aegis</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">एंटी-स्पैम व टोकन सेंट्री</p>
+              <div class="mt-2.5 text-[10px] text-gray-300 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">चेक अंतराल:</span>
+                  <span class="font-mono text-blue-300">20s ऑटो-साइकल</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400">सुरक्षा:</span>
+                  <span class="font-mono text-emerald-400">Zero Simulation</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-blue-400 font-bold">
+              <span>नोड 05</span>
+              <span>सिस्टम शील्ड 🛡️</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Animated Data-Flow Highway (Visual Photon Wire) -->
+        <div class="relative py-2 my-2 z-10 hidden sm:block">
+          <div class="h-1.5 w-full bg-white/[0.04] rounded-full overflow-hidden relative border border-white/5">
+            <div id="data-flow-packet" class="h-full w-24 bg-gradient-to-r from-transparent via-cyan-400 to-transparent rounded-full absolute -left-24 transition-all"></div>
+          </div>
+          <div class="flex justify-between text-[9px] font-mono text-gray-400 mt-1.5 px-1">
+            <span>[Telegram Ingest]</span>
+            <span>➔ [Vision & SEO AI]</span>
+            <span>➔ [FFmpeg Video Reel]</span>
+            <span>➔ [Meta Graph API]</span>
+            <span>➔ [Live Audit & Shield]</span>
+          </div>
+        </div>
+
+        <!-- Live Autonomous Agent Ticker Log -->
+        <div class="p-3 rounded-2xl bg-black/40 border border-white/10 font-mono text-xs relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-inner">
+          <div class="flex items-center space-x-2.5 overflow-hidden">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">LIVE SWARM TICKER:</span>
+            <span id="agent-live-ticker-text" class="text-gray-300 text-xs truncate max-w-md lg:max-w-xl">
+              [01:42:15] 🤖 Agent Sentinel: Synchronized with Telegram channel @lexatripjaisalmer (-1003697503605)...
+            </span>
+          </div>
+          <span class="text-[10px] text-gray-400 text-right whitespace-nowrap">
+            हार्टबीट: <b class="text-emerald-400 font-bold" id="agent-swarm-heartbeat">Active (20s)</b>
+          </span>
+        </div>
+      </section>
+
+      <!-- Real-Time Radar & Metrics HUD -->
+      <section id="mini-live-tracker-hud" class="apple-hero-card rounded-[26px] p-5 relative overflow-hidden border border-emerald-500/30 bg-gradient-to-br from-[#0c0d16]/95 via-[#0e111d]/90 to-[#07090f]/95 shadow-2xl">
+      <div class="absolute -top-12 -right-12 w-56 h-56 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      
+      <!-- Top Header & Destination Indicator -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/10 relative z-10">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-black text-xl shadow-lg shadow-emerald-500/20">
+            <i class="fa-solid fa-satellite-dish animate-pulse"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 class="text-base font-extrabold text-white tracking-tight flex items-center space-x-2">
+                <span>🚀 लाइव पब्लिशिंग रडार & ट्रैकर</span>
+                <span class="text-gray-400 font-normal text-xs hidden sm:inline">| Real-Time Publishing HUD</span>
+              </h2>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>24/7 ऑटो-पायलट सक्रिय</span>
+              </span>
+            </div>
+            <p class="text-xs text-gray-400 mt-0.5">
+              सक्रिय डेस्टिनेशन: <span id="hud-dest-name" class="font-bold text-amber-300">लेक्सा ट्रिप जैसलमेर</span> · एंटी-स्पैम मानवीय अंतराल (60–90 मिनट)
+            </p>
+          </div>
+        </div>
+
+        <!-- 1-Click Quick Action Buttons -->
+        <div class="flex items-center space-x-2">
+          <button onclick="refreshLiveTrackerHUD()" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white font-bold text-xs transition flex items-center space-x-1.5" title="तुरंत लाइव डेटा सिंक करें">
+            <i class="fa-solid fa-arrows-rotate text-emerald-400"></i>
+            <span>रीफ्रेश</span>
+          </button>
+          <button onclick="publishAllQueueNow()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition flex items-center space-x-1.5" title="अभी 1-क्लिक में पब्लिश करें">
+            <i class="fa-solid fa-bolt text-apple-gold"></i>
+            <span>1-Click पब्लिश</span>
+          </button>
+          <a href="https://t.me/lexatrip_auto_bot" target="_blank" class="px-3 py-1.5 rounded-xl bg-[#229ED9]/20 hover:bg-[#229ED9]/30 border border-[#229ED9]/40 text-[#229ED9] font-bold text-xs transition flex items-center space-x-1.5" title="टेलीग्राम बॉट खोलें">
+            <i class="fa-brands fa-telegram"></i>
+            <span>टेलीग्राम बॉट</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Key Metric Counters -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4 relative z-10">
+        <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5 flex flex-col items-center text-center">
+          <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">आज का कुल बैच</span>
+          <span id="hud-total-today" class="text-xl font-extrabold text-white mt-0.5">6</span>
+          <span class="text-[9px] text-gray-400 mt-0.5">5 पोस्ट्स + 1 कर्सल</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5 flex flex-col items-center text-center">
+          <span class="text-[10px] text-amber-400/90 font-semibold uppercase tracking-wider">कतार में शेड्यूल्ड</span>
+          <span id="hud-queued-count" class="text-xl font-extrabold text-amber-300 mt-0.5">5</span>
+          <span class="text-[9px] text-amber-400/70 mt-0.5">⏳ टाइमटेबल के अनुसार</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5 flex flex-col items-center text-center">
+          <span class="text-[10px] text-emerald-400/90 font-semibold uppercase tracking-wider">सफलतापूर्वक पब्लिश्ड</span>
+          <span id="hud-published-count" class="text-xl font-extrabold text-emerald-300 mt-0.5">1</span>
+          <span class="text-[9px] text-emerald-400/70 mt-0.5">✅ लाइव डिस्पैच पूर्ण</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/5 flex flex-col items-center text-center">
+          <span class="text-[10px] text-blue-400/90 font-semibold uppercase tracking-wider">पॉलिसी व चैनल हेल्थ</span>
+          <span id="hud-health-score" class="text-xl font-extrabold text-blue-300 mt-0.5">100%</span>
+          <span id="hud-health-sub" class="text-[9px] text-blue-400/70 mt-0.5">🛡️ 0 कम्युनिटी स्ट्राइक</span>
+        </div>
+      </div>
+
+      <!-- Spotlight: Next Scheduled Post Details -->
+      <div id="hud-next-post-container" class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-transparent border border-amber-500/20 relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-sm font-bold">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-[11px] font-bold uppercase text-amber-400">⏰ अगली आगामी पोस्ट:</span>
+              <span id="hud-next-post-title" class="text-xs font-bold text-white truncate max-w-xs sm:max-w-md">लोड हो रहा है...</span>
+            </div>
+            <p class="text-[11px] text-gray-300 mt-0.5 flex items-center space-x-2">
+              <span>निर्धारित समय: <b id="hud-next-post-time" class="text-emerald-300">--:--</b></span>
+              <span class="text-gray-500">•</span>
+              <span id="hud-next-post-countdown" class="text-amber-300 font-mono text-[10px]">--</span>
+            </p>
+          </div>
+        </div>
+        <div id="hud-next-post-targets" class="flex items-center space-x-1.5 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[10px] font-mono">Instagram</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-mono">Facebook</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-mono">LinkedIn</span>
+          <span class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 text-[10px] font-mono">Pinterest</span>
+          <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-mono">Blogger</span>
+        </div>
+      </div>
+
+      <!-- Channel-by-Channel Live Status Matrix Grid -->
+      <div class="mt-4 pt-3 border-t border-white/5 relative z-10">
+        <div class="text-[11px] font-bold text-gray-400 mb-2 flex items-center justify-between">
+          <span>🌐 सोशल मीडिया चैनल्स लाइव ट्रैकिंग मैट्रिक्स (6 Core Channels):</span>
+          <span class="text-[10px] text-emerald-400 flex items-center space-x-1"><i class="fa-solid fa-circle text-[6px]"></i><span>रियल-टाइम ऑटो-सिंक सक्रिय</span></span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs" id="hud-channels-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+      <!-- VERIFIED LIVE DESTINATION DIRECT LINKS BAR -->
+      <div class="glass-card rounded-2xl p-4 border border-white/10 bg-white/[0.02]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-white/5">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider">
+              🔗 लाइव डेस्टिनेशन वेरिफिकेशन लिंक्स (क्लिक करके सोशल मीडिया पर तुरंत देखें)
+            </h4>
+          </div>
+          <span class="text-[11px] text-gray-400">डेस्टिनेशन: <b class="text-amber-300" id="dash-links-dest-name">लेक्सा ट्रिप जैसलमेर</b></span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
+          <a href="https://www.facebook.com/profile.php?id=61594513580628" target="_blank" class="p-2.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-brands fa-facebook"></i>
+            <span>Facebook ↗</span>
+          </a>
+          <a href="https://www.instagram.com/lexatripjaisalmer/" target="_blank" class="p-2.5 rounded-xl bg-pink-500/10 hover:bg-pink-500/20 text-pink-300 border border-pink-500/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-brands fa-instagram"></i>
+            <span>Instagram ↗</span>
+          </a>
+          <a href="https://t.me/lexatripjaisalmer" target="_blank" class="p-2.5 rounded-xl bg-[#229ED9]/10 hover:bg-[#229ED9]/20 text-[#229ED9] border border-[#229ED9]/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-brands fa-telegram"></i>
+            <span>Telegram ↗</span>
+          </a>
+          <a href="https://www.pinterest.com/lexatripjaisalmer/" target="_blank" class="p-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-brands fa-pinterest"></i>
+            <span>Pinterest ↗</span>
+          </a>
+          <a href="https://www.linkedin.com/company/144145872/" target="_blank" class="p-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-brands fa-linkedin"></i>
+            <span>LinkedIn ↗</span>
+          </a>
+          <a href="https://bookings.lexatrip.com/" target="_blank" class="p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-solid fa-hotel"></i>
+            <span>Bookings ↗</span>
+          </a>
+          <a href="https://wa.me/919079854982" target="_blank" class="p-2.5 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-300 border border-green-500/30 flex items-center justify-center space-x-2 transition font-bold shadow-sm">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>WhatsApp ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Executive Feature Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div onclick="switchView('studio')" class="apple-hero-card cursor-pointer rounded-2xl p-5 hover:border-amber-400/50 transition group">
+          <div class="flex items-center space-x-3 mb-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-extrabold text-white group-hover:text-amber-300 transition">5-पोस्ट + 6-रील स्टूडियो</h4>
+              <p class="text-[11px] text-gray-400">Step-by-Step AI Content Creation</p>
+            </div>
+          </div>
+          <p class="text-xs text-gray-300">5 फ़ोटो अपलोड करें, AI से SEO बनाएं और 6 HD रील्स ऑटो-जनरेट करें।</p>
+          <div class="mt-3 text-xs text-apple-gold font-bold flex items-center space-x-1">
+            <span>स्टूडियो खोलें</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </div>
+        </div>
+
+        <div onclick="switchView('destinations')" class="apple-hero-card cursor-pointer rounded-2xl p-5 hover:border-blue-400/50 transition group">
+          <div class="flex items-center space-x-3 mb-2">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-extrabold text-white group-hover:text-blue-300 transition">डेस्टिनेशंस डायरेक्टरी (100+)</h4>
+              <p class="text-[11px] text-gray-400">Multi-Destination Scalable Hub</p>
+            </div>
+          </div>
+          <p class="text-xs text-gray-300">जैसलमेर, मनाली, ऋषिकेश, गोवा आदि 100+ शहरों का अलग-अलग सोशल सेटअप।</p>
+          <div class="mt-3 text-xs text-blue-400 font-bold flex items-center space-x-1">
+            <span>डेस्टिनेशंस एक्सप्लोर करें</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </div>
+        </div>
+
+        <div onclick="switchView('crm')" class="apple-hero-card cursor-pointer rounded-2xl p-5 hover:border-emerald-400/50 transition group">
+          <div class="flex items-center space-x-3 mb-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-extrabold text-white group-hover:text-emerald-300 transition">सोशल CRM & लीड्स हब</h4>
+              <p class="text-[11px] text-gray-400">Direct WhatsApp & Auto-DM</p>
+            </div>
+          </div>
+          <p class="text-xs text-gray-300">कमेंट्स, ग्राहक पूछताछ (+91 90798 54982) और ऑटो-डीएम का केंद्रीकृत हब।</p>
+          <div class="mt-3 text-xs text-emerald-400 font-bold flex items-center space-x-1">
+            <span>CRM कंसोल खोलें</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scheduling Task Manager & Queue -->
+      <!-- 4. FUTURISTIC SCHEDULING TASK MANAGER (QUEUE & TIMELINE) -->
+    <div class="glass-card-elevated rounded-3xl p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-3 border-b border-apple-border/40">
+        <div>
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-list-check text-apple-gold text-base"></i>
+            <h3 class="text-base font-bold text-white">
+              Scheduling Task Manager & Dispatch Center
+            </h3>
+          </div>
+          <p class="text-xs text-gray-400 mt-0.5">
+            Active Destination: <span id="queue-dest-label" class="text-amber-300 font-bold">लेक्सा ट्रिप जैसलमेर</span> · 
+            Anti-Spam Human Jitter (60–90 min) · Night Hour Safety Pause
+          </p>
+        </div>
+
+        <!-- Task Manager Action Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="publishAllQueuedNow()" class="gold-btn px-4 py-2 rounded-full text-xs font-bold flex items-center space-x-1.5 shadow-md">
+            <i class="fa-solid fa-rocket"></i>
+            <span>⚡ 1-Click Publish All Now</span>
+          </button>
+          <button onclick="toggleSchedulerActive()" id="btn-toggle-scheduler" class="px-3.5 py-2 text-xs bg-white/[0.04] hover:bg-white/[0.08] text-gray-200 rounded-full border border-apple-border transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-pause text-amber-400"></i>
+            <span id="scheduler-toggle-text">Pause Automation</span>
+          </button>
+          <button onclick="clearCurrentDestinationQueue()" class="px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 rounded-full border border-rose-500/30 transition">
+            Clear
+          </button>
+          <button onclick="loadQueue()" class="px-3 py-2 text-xs bg-white/[0.04] hover:bg-white/[0.08] text-gray-200 rounded-full border border-apple-border transition flex items-center space-x-1">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Task Tabs: Scheduled Queue vs Published Archive vs Failed / Partial -->
+      <div class="flex items-center space-x-3 border-b border-apple-border/30 pb-2 text-xs">
+        <button onclick="switchTaskTab('queued')" id="tab-btn-queued" class="font-bold text-apple-gold border-b-2 border-apple-gold pb-1 px-1 flex items-center space-x-1.5 transition">
+          <span>Upcoming Scheduled Tasks</span>
+          <span id="badge-queued-count" class="px-2 py-0.2 rounded-full bg-apple-gold/10 text-apple-gold text-[10px]">0</span>
+        </button>
+        <button onclick="switchTaskTab('published')" id="tab-btn-published" class="font-semibold text-gray-400 hover:text-white pb-1 px-1 flex items-center space-x-1.5 transition">
+          <span>Published Archive (Live Posts)</span>
+          <span id="badge-published-count" class="px-2 py-0.2 rounded-full bg-white/[0.06] text-gray-400 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTaskTab('failed')" id="tab-btn-failed" class="font-semibold text-gray-400 hover:text-rose-400 pb-1 px-1 flex items-center space-x-1.5 transition">
+          <i class="fa-solid fa-triangle-exclamation text-[10px] text-rose-400"></i>
+          <span>Failed / Partial Tasks</span>
+          <span id="badge-failed-count" class="px-2 py-0.2 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- Tasks Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-black/50 text-gray-400 uppercase font-semibold border-b border-apple-border text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Scheduled Time</th>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3">Title / Topic</th>
+              <th class="px-4 py-3">Target Channels</th>
+              <th class="px-4 py-3">Anti-Spam Delay</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3 text-right">Instant Action</th>
+            </tr>
+          </thead>
+          <tbody id="queue-table-body" class="divide-y divide-apple-border text-gray-300">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 🗺️ VIEW 2: DESTINATIONS HUB (100+ DESTINATIONS DIRECTORY)            -->
+    <!-- =================================================================== -->
+    <div id="view-destinations" class="view-panel hidden space-y-6">
+      
+      <!-- Top Directory Header & Search -->
+      <div class="glass-card-elevated rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/10">
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-lg font-extrabold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-map-location-dot text-apple-gold"></i>
+                <span>Lexa Trip Destination Directory (100+ Destinations Ready)</span>
+              </h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-apple-gold/15 text-apple-gold border border-apple-gold/30 text-[10px] font-bold">100+ Ready</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">
+              किसी भी डेस्टिनेशन पर क्लिक करने पर ही उसकी पूरी अंदरूनी सेटिंग्स और चैनल्स खुलेंगे।
+            </p>
+          </div>
+          <button onclick="openNewDestinationModal()" class="gold-btn px-4 py-2 rounded-full font-bold text-xs flex items-center space-x-2 shadow-lg shrink-0">
+            <i class="fa-solid fa-plus text-[10px]"></i>
+            <span>+ नई डेस्टिनेशन जोड़ें</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex items-center space-x-3 bg-white/[0.03] border border-white/10 rounded-2xl px-4 py-2.5">
+          <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+          <input type="text" id="dest-search-input" oninput="filterDestinationsDirectory(this.value)" placeholder="100+ डेस्टिनेशंस में खोजें... (जैसे: जैसलमेर, मनाली, ऋषिकेश, गोवा, उदयपुर)..." class="bg-transparent text-xs text-white placeholder-gray-500 focus:outline-none w-full" />
+        </div>
+      </div>
+
+      <!-- 100+ Destinations Cards Grid -->
+      <div id="destinations-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- DESTINATION DETAIL WORKSPACE (COLLAPSED BY DEFAULT - OPENS ONLY ON CLICK) -->
+      <div id="destination-detail-workspace" class="hidden space-y-6">
+        <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-between">
+          <div class="flex items-center space-x-2 text-xs text-amber-300 font-bold">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>डेस्टिनेशन डिटेल व्यू सक्रिय: <span id="detail-dest-title" class="text-white">लेक्सा ट्रिप जैसलमेर</span></span>
+          </div>
+          <button onclick="closeDestinationDetail()" class="px-3 py-1 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white font-bold transition flex items-center space-x-1">
+            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+            <span>← सभी डेस्टिनेशंस पर वापस जाएं</span>
+          </button>
+        </div>
+
+        <!-- 1. DESTINATION STATUS & INTERACTIVE CLICKABLE SOCIAL CHANNELS -->
+    <div class="glass-card rounded-3xl p-5 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-apple-border/40">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-apple-gold bg-apple-gold/10 px-2 py-0.5 rounded-full border border-apple-gold/20">
+              Destination Command Center
+            </span>
+            <span class="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>CRM Synced</span>
+            </span>
+          </div>
+          <h2 class="text-xl font-extrabold text-white mt-1" id="dest-display-name">लेक्सा ट्रिप जैसलमेर</h2>
+          <p class="text-xs text-gray-400" id="dest-display-tagline">Unforgettable Golden Dunes & Luxury Desert Experiences</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Destination Live CRM & Activity Tracker Button -->
+          <button onclick="openDestinationCRM()" title="Open CRM & Live Activity for this destination" class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-bold flex items-center space-x-1.5 transition shadow-sm hover:scale-[1.02]">
+            <i class="fa-solid fa-chart-line text-emerald-400"></i>
+            <span>📊 Live CRM & Activity Tracker</span>
+          </button>
+          
+          <!-- 1-Click Free Demo Simulator Setup Button -->
+          <button onclick="quickConnectAllChannels()" title="100% Free Offline Simulator for safe rendering & queue testing" class="px-3.5 py-1.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center space-x-1.5 transition">
+            <i class="fa-solid fa-flask text-amber-400"></i>
+            <span>🧪 1-Click Free Demo Simulator</span>
+          </button>
+          
+          <!-- Telegram Alert Test Button -->
+          <button onclick="testTelegramAlert()" class="px-3.5 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-bold flex items-center space-x-1.5 transition">
+            <i class="fa-brands fa-telegram text-sky-400"></i>
+            <span>Test Telegram Report</span>
+          </button>
+
+          <!-- Delete Destination Button -->
+          <button onclick="deleteCurrentDestination()" title="Delete this destination from system" class="px-3.5 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center space-x-1.5 transition hover:scale-[1.02]">
+            <i class="fa-solid fa-trash-can text-rose-400 text-[11px]"></i>
+            <span>Delete Destination</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CLICKABLE SOCIAL MEDIA CHANNELS -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold text-gray-300 uppercase tracking-wider flex items-center space-x-1">
+            <span>Connected Social Media Channels (Click to Configure & Test)</span>
+            <i class="fa-solid fa-arrow-pointer text-apple-gold text-[10px]"></i>
+          </span>
+          <span class="text-[10px] text-gray-400">Click any card to add/verify credentials or use 1-Click OAuth</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 xl:grid-cols-13 gap-2" id="interactive-channels-grid">
+          <!-- Rendered by JS: Clickable cards for Instagram, Facebook, Threads, YouTube Shorts, LinkedIn, Pinterest, Blogger, Official Website, Google Business Profile, Telegram, Twitter -->
+        </div>
+      </div>
+
+      <!-- MASTER CHANNEL DISTRIBUTION MATRIX (ALWAYS SELECT SETTINGS) -->
+      <div class="bg-black/30 border border-apple-border/60 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-apple-border/30 pb-2">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-diagram-project text-apple-gold text-sm"></i>
+            <h4 class="text-xs font-extrabold text-white tracking-wide uppercase">
+              ✦ Master Channel Distribution Matrix (ऑलवेज सेलेक्ट सेटिंग्स)
+            </h4>
+          </div>
+          <span class="text-[10px] text-gray-400">1 बार सेलेक्ट करें — हर पोस्ट व रील इन सभी पर एक साथ ऑटोमैटिक पब्लिश होगी</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <!-- Posts Default Target -->
+          <div class="bg-white/[0.02] border border-apple-border rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-200 text-[11px]">1. 4:5 Portrait Posts</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 font-mono">1080x1350</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="matrix-posts-container">
+              <!-- Rendered by JS: Chips for Instagram, Facebook, LinkedIn, Pinterest -->
+            </div>
+          </div>
+
+          <!-- Reels Default Target -->
+          <div class="bg-white/[0.02] border border-apple-border rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-200 text-[11px]">2. 9:16 Ultra HD & 12s Reels</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 font-mono">1080x1920</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="matrix-reels-container">
+              <!-- Rendered by JS: Chips for Instagram, Facebook, YouTube Shorts, Pinterest -->
+            </div>
+          </div>
+
+          <!-- Carousels Default Target -->
+          <div class="bg-white/[0.02] border border-apple-border rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-200 text-[11px]">3. 5-Slide Carousels</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 font-mono">Multi-Slide</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="matrix-carousels-container">
+              <!-- Rendered by JS: Chips for Instagram, Facebook, LinkedIn -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+      </div>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ✨ VIEW 3: 5-POST + 6-REEL STUDIO (STEP 1 TO 5 GUIDED WIZARD)       -->
+    <!-- =================================================================== -->
+    <div id="view-studio" class="view-panel hidden space-y-6">
+
+      <!-- Step-by-Step Progress Header -->
+      <div class="glass-card rounded-2xl p-4 border border-apple-gold/30 bg-apple-gold/[0.02]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-apple-gold/20">
+          <div>
+            <h3 class="text-base font-extrabold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-apple-gold"></i>
+              <span>✨ 5-पोस्ट + 6-रील स्टूडियो (Step-by-Step Workflow)</span>
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5">5 पोस्ट्स (4:5) + 1 कंबाइंड कर्सल + 5 सिंगल रील्स (9:16) + 1 कंबाइंड 12s रील = 6 पोस्ट्स + 6 रील्स!</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-full bg-white/[0.06] text-gray-300 hover:text-white text-xs font-bold transition">
+              ← डैशबोर्ड
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Steps Flow -->
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 mt-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-white/[0.04] border border-apple-gold/30 flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-apple-gold text-black flex items-center justify-center font-bold text-xs shrink-0">1</span>
+            <span class="text-white font-bold">डेस्टिनेशन चयन</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs shrink-0">2</span>
+            <span class="text-gray-300 font-semibold">5 फ़ोटो इनपुट</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs shrink-0">3</span>
+            <span class="text-gray-300 font-semibold">AI SEO & लिंक्स</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs shrink-0">4</span>
+            <span class="text-gray-300 font-semibold">6 रील्स प्रीव्यू</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs shrink-0">5</span>
+            <span class="text-gray-300 font-semibold">1-Click शेड्यूल</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Five Posts Upload & AI SEO -->
+      <!-- 2. FIVE DEDICATED IMAGE + SEO UPLOAD CARDS -->
+    <div class="glass-card-elevated rounded-3xl p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-apple-border/50">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center space-x-2">
+            <span class="w-6 h-6 rounded-full bg-apple-gold text-apple-bg flex items-center justify-center text-xs font-black">1</span>
+            <span>Upload 5 Posts + Enter Custom SEO (इमेज व एसईओ बॉक्स)</span>
+          </h3>
+          <p class="text-xs text-gray-400 mt-0.5">हर इमेज के साथ उसका एसईओ टाइटल, कैप्शन और हैशटैग टाइप या कॉपी-पेस्ट करें, या स्मार्ट ऑटो-फिल का उपयोग करें।</p>
+        </div>
+
+        <!-- Quick Import Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="importFromTelegramInbox()" id="btn-tg-import" class="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 transition flex items-center space-x-1.5">
+            <i class="fa-brands fa-telegram"></i>
+            <span id="tg-inbox-label">Auto-Fetch from Telegram</span>
+          </button>
+          <button onclick="loadSampleDemoBatch()" class="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-apple-gold border border-apple-gold/30 transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-bolt text-[10px]"></i>
+            <span>1-Click Demo Sample</span>
+          </button>
+          <button onclick="document.getElementById('master-file-input').click()" class="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-gray-300 border border-apple-border transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-folder-open text-[10px]"></i>
+            <span>Drop All 5 at Once</span>
+          </button>
+          <input type="file" id="master-file-input" multiple accept="image/*" class="hidden" onchange="handleMasterFileSelect(event)" />
+        </div>
+      </div>
+
+      <!-- ✨ AI SEO PACK QUICK-PASTE & AUTO-SPLITTER -->
+      <div class="glass-card rounded-2xl p-4 border border-apple-gold/30 bg-apple-gold/[0.02] space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-xl bg-apple-gold/15 flex items-center justify-center text-apple-gold shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white flex items-center space-x-2">
+                <span>✨ AI SEO Pack 1-Click Auto-Splitter</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-apple-gold/20 text-apple-gold font-mono font-normal">Title + Caption + Hashtags</span>
+              </h4>
+              <p class="text-[11px] text-gray-400">
+                अपना पूरा SEO पैक या 5 पोस्ट का टेक्स्ट एक साथ यहाँ पेस्ट करें — AI/Smart Parser टाइटल, कैप्शन और हैशटैग्स को 5 कार्ड्स में ऑटो-फिल कर देगा!
+              </p>
+            </div>
+          </div>
+          <button onclick="openAISettingsModal()" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-gray-300 border border-apple-border flex items-center space-x-1.5 transition self-start sm:self-auto">
+            <i class="fa-solid fa-sliders text-apple-gold"></i>
+            <span>⚙️ AI Model / API Config</span>
+          </button>
+        </div>
+
+        <div>
+          <textarea id="ai-seo-raw-input" rows="3" placeholder="यहाँ अपना रॉ टेक्स्ट या 5 पोस्ट्स का कंबाइंड SEO पैक पेस्ट करें...
+उदाहरण:
+Post 1:
+Title: Golden Sunset Camel Safari in Sam Sand Dunes
+Caption: Experience the magic of the Thar desert with royal Swiss tents under million stars...
+Hashtags: #LexaTripJaisalmer #DesertSafari #SamDunes #RajasthanTourism
+
+Post 2:
+Title: 800-Year-Old Golden Living Fort (Sonar Qila)
+..." class="w-full bg-[#0a0b10] border border-apple-border rounded-xl p-3 text-xs text-gray-200 font-sans focus:outline-none focus:border-apple-gold transition resize-y"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5">
+          <div class="text-[11px] text-gray-400 flex items-center space-x-2">
+            <span id="ai-provider-badge" class="px-2.5 py-0.5 rounded bg-white/[0.06] text-gray-300 font-mono text-[10px]">Active AI: Gemini / Local Smart Parser</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="clearRawSeoBox()" class="px-3 py-1.5 text-xs text-gray-400 hover:text-white">Clear</button>
+            <button onclick="parseAndFillSeoCards()" id="btn-parse-ai-seo" class="gold-btn px-4 py-2 rounded-full font-bold text-xs flex items-center space-x-2 shadow-lg">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>✨ Auto-Split into 5 Post Cards</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 POST CARDS GRID -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4" id="five-posts-grid">
+        <!-- Rendered by JS: 5 distinct post cards with upload dropzone + custom SEO inputs -->
+      </div>
+
+      <!-- GENERATION / SCHEDULE ACTIONS -->
+      <div class="pt-4 border-t border-apple-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs text-gray-400">
+          <span class="font-semibold text-white">⚡ Pipeline Outputs:</span>
+          <span>5 Posts (4:5) + 1 Carousel + 5 Ultra HD Reels (9:16) + 1 Combined 12s Cinematic Reel</span>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <button id="btn-process-only" onclick="processBatch(false)" class="px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-apple-border text-xs font-bold transition flex items-center space-x-2">
+            <i class="fa-solid fa-eye"></i>
+            <span>Process & Preview First</span>
+          </button>
+          <button id="btn-oneclick-schedule" onclick="processBatch(true)" class="gold-btn px-6 py-2.5 rounded-full text-xs font-extrabold flex items-center space-x-2 shadow-lg">
+            <i class="fa-solid fa-bolt"></i>
+            <span>⚡ 1-Click Process & Auto-Schedule Everything</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PROGRESS BAR (HIDDEN BY DEFAULT) -->
+      <div id="batch-progress-box" class="hidden space-y-2 pt-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-apple-gold font-bold flex items-center space-x-2" id="progress-status-text">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span>Rendering Assets...</span>
+          </span>
+          <span class="text-gray-400 font-mono" id="progress-percent-text">0%</span>
+        </div>
+        <div class="w-full h-2 bg-white/[0.06] rounded-full overflow-hidden border border-apple-border">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 w-0 transition-all duration-300"></div>
+        </div>
+      </div>
+    </div>
+
+    
+
+      <!-- Review & Media Assets Preview Panel -->
+      <!-- 3. REVIEW & MEDIA ASSETS PREVIEW PANEL -->
+    <div id="batch-preview-section" class="glass-card-elevated rounded-3xl p-6 space-y-6 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-3 border-b border-apple-border/50">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+            Rendered Assets Ready
+          </span>
+          <h3 class="text-lg font-extrabold text-white mt-1" id="preview-batch-title">Campaign Assets Ready for Review</h3>
+          <p class="text-xs text-gray-400">All media assets, 12s reel, and SEO captions are ready to publish.</p>
+        </div>
+
+        <button onclick="scheduleActiveBatch()" id="btn-schedule-batch" class="gold-btn px-6 py-2.5 rounded-full text-xs font-extrabold flex items-center space-x-2 shadow-lg">
+          <i class="fa-regular fa-calendar-check"></i>
+          <span>🚀 Schedule Entire Batch (Anti-Spam 1 to 1.5h Gap)</span>
+        </button>
+      </div>
+
+      <!-- 12-SECOND CINEMATIC REEL PREVIEW -->
+      <div class="bg-black/40 border border-apple-border rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+            <h4 class="text-sm font-bold text-white">12-Second Combined Cinematic Reel (9:16 - 1080x1920)</h4>
+          </div>
+          <span class="text-xs text-apple-gold font-mono">Pacing: 2s + 2s + 2s + 2s + 4s = Exactly 12.0s</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="max-w-[220px] mx-auto w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-apple-border shadow-2xl relative">
+            <video id="reel-12s-video" controls class="w-full h-full object-cover"></video>
+          </div>
+          <div class="md:col-span-2 space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-gray-400 mb-1">12s Reel Title (YouTube Shorts & Instagram)</label>
+              <input type="text" id="reel-12s-title-input" class="w-full bg-[#0e1017] border border-apple-border rounded-xl px-3 py-2 text-gray-200" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-400 mb-1">Caption & Trending Travel Hashtags</label>
+              <textarea id="reel-12s-caption-input" rows="4" class="w-full bg-[#0e1017] border border-apple-border rounded-xl p-3 text-gray-200 font-mono leading-relaxed"></textarea>
+            </div>
+            <div class="pt-2 flex items-center space-x-2">
+              <button onclick="publishCombinedReelNow()" class="px-4 py-2 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>⚡ Live Publish Reel to All Selected Channels</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMBINED CAROUSEL PREVIEW -->
+      <div class="bg-black/40 border border-apple-border rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-white">5-Slide Instagram / Facebook Carousel Set</h4>
+          <span class="text-xs text-gray-400">Swipe Left ➔ Composite Panorama</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="max-w-[240px] mx-auto w-full aspect-square rounded-2xl overflow-hidden bg-black border border-apple-border">
+            <img id="carousel-preview-img" src="" class="w-full h-full object-cover" />
+          </div>
+          <div class="md:col-span-2 space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-gray-400 mb-1">Carousel Hook Title</label>
+              <input type="text" id="carousel-title-input" class="w-full bg-[#0e1017] border border-apple-border rounded-xl px-3 py-2 text-gray-200" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-400 mb-1">Multi-Slide Itinerary Caption & SEO</label>
+              <textarea id="carousel-caption-input" rows="4" class="w-full bg-[#0e1017] border border-apple-border rounded-xl p-3 text-gray-200 font-mono leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 INDIVIDUAL POSTS & INDIVIDUAL REELS PREVIEW -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-base font-bold text-white">5 Individual Posts & Individual Reels</h4>
+          <span class="text-xs text-gray-400">Posts (4:5) + Individual Ultra HD Reels (9:16)</span>
+        </div>
+        <div id="posts-preview-container" class="grid grid-cols-1 md:grid-cols-5 gap-3.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 💬 VIEW 4: SOCIAL CRM & LEADS HUB                                   -->
+    <!-- =================================================================== -->
+    <div id="view-crm" class="view-panel hidden space-y-6">
+      
+      <!-- Top CRM Header -->
+      <div class="glass-card-elevated rounded-3xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-white/10">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-black text-xl shadow-lg shadow-emerald-500/20">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 class="text-lg font-extrabold text-white">Social CRM & Customer Leads Hub</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">24/7 Live</span>
+              </div>
+              <p class="text-xs text-gray-400 mt-0.5">Master Token · Auto-Reply to Inquiries · WhatsApp Bookings: +91 90798 54982</p>
+            </div>
+          </div>
+          <button onclick="testCRMLeadSimulation()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+            <i class="fa-solid fa-flask text-apple-gold"></i>
+            <span>🧪 Simulate Customer Lead</span>
+          </button>
+        </div>
+
+        <!-- 4 Wide Tabs for CRM -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-4 text-xs font-bold">
+          <button onclick="switchCRMTab('reports')" id="crm-tab-btn-reports" class="p-3 rounded-xl bg-apple-gold text-black transition flex items-center justify-center space-x-2 shadow-sm">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>📊 लाइव डिस्पैच रिपोर्ट & लिंक्स</span>
+          </button>
+          <button onclick="switchCRMTab('queue')" id="crm-tab-btn-queue" class="p-3 rounded-xl bg-white/[0.04] text-gray-300 hover:text-white transition flex items-center justify-center space-x-2">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span>⏳ शेड्यूल्ड कतार (Queue)</span>
+          </button>
+          <button onclick="switchCRMTab('leads')" id="crm-tab-btn-leads" class="p-3 rounded-xl bg-white/[0.04] text-gray-300 hover:text-white transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-user-group"></i>
+            <span>💬 कस्टमर लीड्स & ऑटो-डीएम</span>
+          </button>
+          <button onclick="switchCRMTab('accounts')" id="crm-tab-btn-accounts" class="p-3 rounded-xl bg-white/[0.04] text-gray-300 hover:text-white transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-link"></i>
+            <span>⚙️ कनेक्टेड सोशल एकाउंट्स</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Live Reports & Links -->
+        <div id="crm-tab-pane-reports" class="space-y-4">
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
+            <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center justify-between">
+              <span>हाल ही में डिस्पैच की गई पोस्ट्स के लाइव लिंक्स:</span>
+              <button onclick="loadCRMData()" class="text-apple-gold hover:underline"><i class="fa-solid fa-arrows-rotate"></i> रीफ्रेश</button>
+            </h4>
+            <div id="crm-recent-dispatches-list" class="space-y-2 text-xs">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Scheduled Queue -->
+        <div id="crm-tab-pane-queue" class="space-y-4 hidden">
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
+            <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">
+              आगामी 7 शेड्यूल्ड पोस्ट्स व लाइव काउंटडाउन (60–90 मिनट एंटी-स्पैम अंतराल):
+            </h4>
+            <div id="crm-scheduled-queue-list" class="space-y-2 text-xs">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Customer Leads & DMs -->
+        <div id="crm-tab-pane-leads" class="space-y-4 hidden">
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">
+                रियल-टाइम कस्टमर इन्क्वायरीज़ & ऑटो-रिप्लाई:
+              </h4>
+              <a href="https://wa.me/919079854982" target="_blank" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30 flex items-center space-x-1">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Direct WhatsApp: +91 90798 54982</span>
+              </a>
+            </div>
+            <div id="crm-customer-leads-list" class="space-y-2 text-xs">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Connected Accounts -->
+        <div id="crm-tab-pane-accounts" class="space-y-4 hidden">
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
+            <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">
+              मास्टर मेटा टोकन & ऑटो-डिटेक्टेड फेसबुक व इंस्टाग्राम पेजेस:
+            </h4>
+            <div class="space-y-2">
+              <label class="block text-[11px] text-gray-400">Master User Token (EAAW...)</label>
+              <input type="password" id="crm-view-master-token" readonly value="••••••••••••••••••••••••••••••••" class="w-full bg-[#0a0b12] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-400 font-mono" />
+            </div>
+            <div class="pt-2">
+              <button onclick="detectAllPagesFromToken()" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-2">
+                <i class="fa-solid fa-satellite-dish"></i>
+                <span>⚡ 1-Click Detect All Pages</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 🔐 VIEW 5: SECRET API VAULT (ADMIN PIN PROTECTED)                    -->
+    <!-- =================================================================== -->
+    <div id="view-vault" class="view-panel hidden space-y-6">
+
+      <!-- PIN LOCKED STATE -->
+      <div id="vault-locked-state" class="glass-card-elevated rounded-3xl p-8 max-w-lg mx-auto text-center space-y-5 my-10">
+        <div class="w-16 h-16 rounded-3xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-2xl mx-auto shadow-xl shadow-rose-500/10">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-white">🔐 सीक्रेट मास्टर API वॉल्ट लॉक है</h3>
+          <p class="text-xs text-gray-400 mt-1">
+            सुरक्षा व प्राइवेसी हेतु सभी मास्टर टोकन्स और API कीज़ सुरक्षित रूप से लॉक्ड हैं। केवल अधिकृत एडमिन ही इसे खोल सकते हैं।
+          </p>
+        </div>
+        <div class="space-y-3">
+          <label class="block text-xs font-bold text-gray-300">4-अंकों का एडमिन पिन दर्ज करें (Default: 1234):</label>
+          <input type="password" id="vault-pin-input" maxlength="8" placeholder="••••" class="text-center text-lg tracking-[0.5em] font-mono w-48 bg-[#0a0b14] border border-apple-gold/50 rounded-2xl p-2.5 text-white focus:outline-none focus:border-apple-gold transition mx-auto" />
+        </div>
+        <div>
+          <button onclick="unlockVaultWithPin()" class="gold-btn px-6 py-2.5 rounded-full font-bold text-xs flex items-center space-x-2 mx-auto shadow-lg">
+            <i class="fa-solid fa-key"></i>
+            <span>वॉल्ट अनलॉक करें (Unlock Vault)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- UNLOCKED STATE (REVEALED ONLY AFTER CORRECT PIN) -->
+      <div id="vault-unlocked-state" class="glass-card-elevated rounded-3xl p-6 space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+          <div class="flex items-center space-x-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-lock-open"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-white">🔐 मास्टर API वॉल्ट (अनलॉक मोड)</h3>
+              <p class="text-xs text-gray-400">सभी सोशल नेटवर्क्स के मास्टर टोकन्स और कीज़ को यहाँ सुरक्षित रूप से अपडेट करें।</p>
+            </div>
+          </div>
+          <button onclick="lockVault()" class="px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-lock"></i>
+            <span>तुरंत लॉक करें (Lock Vault Now)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- Meta Token -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-brands fa-facebook text-blue-400"></i>
+              <span>Meta Master User Token</span>
+            </span>
+            <input type="text" id="vault-meta-token" class="w-full bg-[#080910] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200 font-mono" />
+            <p class="text-[10px] text-gray-400">Never-expiring Master User Token for Facebook & Instagram.</p>
+          </div>
+
+          <!-- Telegram Bot Token -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-brands fa-telegram text-[#229ED9]"></i>
+              <span>Telegram Bot Token</span>
+            </span>
+            <input type="text" id="vault-tg-token" class="w-full bg-[#080910] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200 font-mono" />
+            <p class="text-[10px] text-gray-400">Bot token for @lexatrip_auto_bot.</p>
+          </div>
+
+          <!-- Pinterest Access Token -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-brands fa-pinterest text-red-400"></i>
+              <span>Pinterest Access Token</span>
+            </span>
+            <input type="text" id="vault-pinterest-token" class="w-full bg-[#080910] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200 font-mono" />
+            <p class="text-[10px] text-gray-400">Pinterest Developer v5 Bearer token.</p>
+          </div>
+
+          <!-- LinkedIn Access Token -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-brands fa-linkedin text-sky-400"></i>
+              <span>LinkedIn OAuth Token</span>
+            </span>
+            <input type="text" id="vault-linkedin-token" class="w-full bg-[#080910] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200 font-mono" />
+            <p class="text-[10px] text-gray-400">LinkedIn v2 token for posts & organization updates.</p>
+          </div>
+
+          <!-- Google Blogger API / OAuth -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-brands fa-blogger text-amber-400"></i>
+              <span>Google Blogger OAuth Token</span>
+            </span>
+            <input type="text" id="vault-blogger-token" class="w-full bg-[#080910] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200 font-mono" />
+            <p class="text-[10px] text-gray-400">OAuth2 Token with scope https://www.googleapis.com/auth/blogger.</p>
+          </div>
+
+          <!-- Gemini AI API Key -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-solid fa-sparkles text-purple-400"></i>
+              <span>Google Gemini AI API Key</span>
+            </span>
+            <input type="text" id="vault-gemini-key" class="w-full bg-[#080910] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200 font-mono" />
+            <p class="text-[10px] text-gray-400">Used for auto-generating SEO titles, captions, and travel itineraries.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-white/10">
+          <button onclick="saveVaultKeys()" class="gold-btn px-6 py-2.5 rounded-full font-bold text-xs flex items-center space-x-2 shadow-lg">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>💾 सभी API कीज़ सुरक्षित सेव करें</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 🤖 VIEW 6: META.AI MULTI-PROFILE -> TELEGRAM AUTOMATION             -->
+    <!-- =================================================================== -->
+    <div id="view-meta-tg" class="view-panel hidden space-y-6">
+
+      <!-- Header & Batch Controls -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-robot text-cyan-400"></i>
+              <span>Meta.ai Multi-Profile → Telegram Autopilot (₹0 Free Playwright Engine)</span>
+            </h2>
+            <p class="text-xs text-gray-400 mt-1">
+              कितनी भी Meta.ai प्रोफाइल्स (2, 3, 4, 5, 10...) और कितने भी डेस्टिनेशंस (50–100+) जोड़ें। तय समय पर हर चैट से इमेज + SEO लेकर सीधे Telegram चैनल में भेजेगा।
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="runMetaBatch('slot')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-play"></i>
+              <span>▶ Run 1 Round Now</span>
+            </button>
+            <button onclick="runMetaBatch('fill_remaining')" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-forward-fast"></i>
+              <span>⚡ Fill Today's Quota</span>
+            </button>
+            <button onclick="stopMetaBatch()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-stop"></i>
+              <span>⏹ Stop</span>
+            </button>
+            <button onclick="loadMetaAutomation()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 text-xs font-bold transition">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="meta-tg-live-status" class="bg-[#0c0d14] border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-gray-300 flex flex-wrap items-center justify-between gap-2">
+          <span id="meta-tg-status-text">Status: Idle — Ready</span>
+          <span id="meta-tg-stats-badge" class="font-mono text-[11px] text-amber-300">Profiles: 0 | Destinations: 0 | Today: 0/0</span>
+        </div>
+      </div>
+
+      <!-- Global Settings Card -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+            <i class="fa-solid fa-sliders text-apple-gold"></i>
+            <span>Master Settings (Telegram Bot, Schedule & Delays)</span>
+          </h3>
+          <label class="flex items-center space-x-2 text-xs text-gray-200 cursor-pointer">
+            <input type="checkbox" id="meta-set-enabled" class="rounded accent-emerald-500" />
+            <span class="font-semibold">Daily Auto-Schedule ON</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block text-gray-400 mb-1">Master Telegram Bot Token</label>
+            <input id="meta-set-bot-token" type="password" placeholder="123456789:AAH..." class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Admin Alert Chat ID (Login/Error Alerts)</label>
+            <input id="meta-set-admin-chat" type="text" placeholder="आपका Telegram User ID या Group ID" class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Default Meta.ai Command</label>
+            <input id="meta-set-command" type="text" placeholder="Next image with SEO" class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Schedule Slots (24h HH:MM, comma separated)</label>
+            <input id="meta-set-slots" type="text" placeholder="08:00, 12:30, 17:00, 21:00" class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Daily Images Per Destination</label>
+            <input id="meta-set-daily-target" type="number" min="1" max="20" value="4" class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-gray-400 mb-1">Min Delay (sec)</label>
+              <input id="meta-set-min-delay" type="number" min="3" value="15" class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1">Max Delay (sec)</label>
+              <input id="meta-set-max-delay" type="number" min="5" value="25" class="w-full bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="flex items-center space-x-2 text-gray-300 cursor-pointer">
+              <input type="checkbox" id="meta-set-headless" class="rounded accent-cyan-500" />
+              <span>Headless Mode (ब्राउज़र छिपाकर चलाएँ — ऑफ रखने पर आप लाइव देख सकते हैं)</span>
+            </label>
+            <select id="meta-set-browser" class="bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-1.5 text-white">
+              <option value="msedge">Microsoft Edge (Recommended)</option>
+              <option value="chrome">Google Chrome</option>
+              <option value="chromium">Bundled Chromium</option>
+            </select>
+          </div>
+          <button onclick="saveMetaSettings()" class="gold-btn px-5 py-2 rounded-xl font-bold text-xs shadow">
+            💾 Save Settings
+          </button>
+        </div>
+      </div>
+
+      <!-- Unlimited Meta.ai Profiles -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-users text-cyan-400"></i>
+              <span>Meta.ai Profiles (जितनी चाहें उतनी प्रोफाइल जोड़ें)</span>
+            </h3>
+            <p class="text-[11px] text-gray-400">हर प्रोफाइल का अपना अलग ब्राउज़र लॉगिन सेव रहता है। "Open Browser" दबाकर 1 बार लॉगिन करें और "Mark Ready" दबाएँ।</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <input id="meta-new-profile-name" type="text" placeholder="जैसे: Meta Profile 4" class="bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none" />
+            <button onclick="addMetaProfile()" class="px-4 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold whitespace-nowrap">
+              + Add Profile
+            </button>
+          </div>
+        </div>
+
+        <div id="meta-profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Unlimited Destinations -> Telegram Mapping -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-paper-plane text-emerald-400"></i>
+              <span>Destinations → Telegram Channels Mapping</span>
+            </h3>
+            <p class="text-[11px] text-gray-400">हर डेस्टिनेशन का Meta.ai Chat URL और उसका Telegram Channel जोड़ें। 50–100+ एक साथ डालने के लिए Bulk Import इस्तेमाल करें।</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <input id="meta-dest-search" oninput="renderMetaDestinations()" type="text" placeholder="🔍 Search destination..." class="bg-[#0c0d14] border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none" />
+            <button onclick="toggleMetaBulkBox()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold whitespace-nowrap">
+              📋 Bulk Import (50–100+)
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Single Destination Form -->
+        <div class="bg-[#0c0d14] border border-white/10 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-6 gap-3 text-xs items-end">
+          <div>
+            <label class="block text-gray-400 mb-1">Destination Name</label>
+            <input id="meta-dest-name" type="text" placeholder="Lexa Trip Jaisalmer" class="w-full bg-[#131522] border border-white/15 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Meta Profile</label>
+            <select id="meta-dest-profile" class="w-full bg-[#131522] border border-white/15 rounded-xl px-3 py-2 text-white"></select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-400 mb-1">Meta.ai Chat URL</label>
+            <input id="meta-dest-url" type="url" placeholder="https://www.meta.ai/c/..." class="w-full bg-[#131522] border border-white/15 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Telegram Channel (@ या -100...)</label>
+            <input id="meta-dest-tg" type="text" placeholder="@lexatrip_jaisalmer" class="w-full bg-[#131522] border border-white/15 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="flex space-x-2">
+            <input id="meta-dest-target" type="number" min="1" value="4" title="Daily Images" class="w-16 bg-[#131522] border border-white/15 rounded-xl px-2 py-2 text-white text-center" />
+            <button onclick="addMetaDestination()" class="flex-1 gold-btn py-2 rounded-xl font-bold text-xs">
+              + Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Import Box -->
+        <div id="meta-bulk-box" class="hidden bg-[#0c0d14] border border-amber-500/30 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-300">Bulk Import Format (हर लाइन में 1 डेस्टिनेशन, "|" या "," से अलग करें):</span>
+            <span class="text-[11px] text-gray-400 font-mono">Name | Profile Name/ID | MetaChatURL | TelegramChannel | DailyTarget(optional)</span>
+          </div>
+          <textarea id="meta-bulk-textarea" rows="5" placeholder="Lexa Trip Jaisalmer | Meta Profile 1 | https://www.meta.ai/c/xxxx | @lexatrip_jaisalmer | 4&#10;Lexa Trip Mount Abu | Meta Profile 2 | https://www.meta.ai/c/yyyy | -1001234567890 | 4" class="w-full bg-[#131522] border border-white/15 rounded-xl p-3 text-white font-mono text-[11px]"></textarea>
+          <div class="flex justify-end space-x-2">
+            <button onclick="toggleMetaBulkBox()" class="px-4 py-1.5 rounded-xl bg-white/5 text-gray-300">Cancel</button>
+            <button onclick="importMetaBulkDestinations()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-black font-bold">Import All Lines</button>
+          </div>
+        </div>
+
+        <!-- Destinations Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-gray-400 border-b border-white/10">
+                <th class="py-2 pr-3">Destination</th>
+                <th class="py-2 px-2">Profile</th>
+                <th class="py-2 px-2">Meta.ai Chat</th>
+                <th class="py-2 px-2">Telegram Channel</th>
+                <th class="py-2 px-2 text-center">Today</th>
+                <th class="py-2 px-2">Status</th>
+                <th class="py-2 pl-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="meta-destinations-tbody" class="divide-y divide-white/5">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent History -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+          <i class="fa-solid fa-images text-amber-400"></i>
+          <span>Recent Meta.ai → Telegram Posts</span>
+        </h3>
+        <div id="meta-history-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL: GOOGLE SSO & AUTHENTICATION -->
+  <div id="google-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-lg shadow">
+            <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Google Workspace SSO</h3>
+            <p class="text-[10px] text-gray-400">1-Click Sign-In for Lexa Trip Social OS</p>
+          </div>
+        </div>
+        <button onclick="closeGoogleModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="bg-white/[0.03] border border-apple-border rounded-2xl p-4 text-center space-y-2">
+          <img id="modal-user-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" class="w-14 h-14 rounded-full mx-auto object-cover border-2 border-apple-gold shadow-lg" />
+          <div>
+            <h4 class="font-extrabold text-white text-sm" id="modal-user-name">Lexa Trip Administrator</h4>
+            <p class="text-[11px] text-gray-400 font-mono" id="modal-user-email">admin@lexatrip.com</p>
+          </div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
+            ● Google SSO Verified Session
+          </span>
+        </div>
+
+        <div class="bg-[#0c0d14] border border-apple-border rounded-xl p-3 space-y-1.5 text-[11px] text-gray-300">
+          <div class="font-semibold text-white flex items-center space-x-1.5">
+            <i class="fa-solid fa-shield-halved text-emerald-400 text-xs"></i>
+            <span>Authorized Enterprise Google Services:</span>
+          </div>
+          <div class="flex items-center justify-between text-gray-400 pt-1">
+            <span>• YouTube Data API v3 (Shorts Uploads)</span>
+            <span class="text-emerald-400">Active</span>
+          </div>
+          <div class="flex items-center justify-between text-gray-400">
+            <span>• Google Drive / Media Asset Sync</span>
+            <span class="text-emerald-400">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-apple-border">
+        <button onclick="performGoogleLogout()" class="px-4 py-2 text-xs text-rose-400 hover:bg-rose-500/10 rounded-full border border-rose-500/30 transition">
+          Sign Out
+        </button>
+        <button onclick="performGoogleLogin()" class="gold-btn px-5 py-2 rounded-full font-bold text-xs flex items-center space-x-1.5 shadow">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#08080C" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/></svg>
+          <span>Sign In / Re-authorize</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SOCIAL MEDIA CHANNEL CONNECTION & VERIFICATION -->
+  <div id="channel-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white/[0.08] flex items-center justify-center text-lg" id="modal-channel-icon">
+            <i class="fa-brands fa-instagram text-pink-500"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white" id="modal-channel-title">Connect Instagram</h3>
+            <p class="text-[10px] text-gray-400" id="modal-channel-dest-label">Destination: लेक्सा ट्रिप जैसलमेर</p>
+          </div>
+        </div>
+        <button onclick="closeChannelModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <input type="hidden" id="modal-channel-platform" />
+
+      <!-- Mode Selector Tabs: 🔑 Official Account Connect vs 🧪 Offline Sandbox Simulator -->
+      <div class="flex items-center bg-black/40 p-1 rounded-xl border border-apple-border text-xs">
+        <button onclick="switchChannelModalMode('custom')" id="tab-modal-custom" class="flex-1 py-2 rounded-lg font-bold bg-apple-gold text-black transition flex items-center justify-center space-x-1.5">
+          <i class="fa-solid fa-key"></i>
+          <span>🔑 Connect Official Account (Live)</span>
+        </button>
+        <button onclick="switchChannelModalMode('smart')" id="tab-modal-smart" class="flex-1 py-2 rounded-lg font-semibold text-gray-400 hover:text-white transition flex items-center justify-center space-x-1.5">
+          <i class="fa-solid fa-flask"></i>
+          <span>🧪 Sandbox Simulator (Demo)</span>
+        </button>
+      </div>
+
+      <!-- Custom Token Fields (Official Mode) -->
+      <div class="space-y-3 text-xs" id="channel-modal-fields">
+        <!-- Rendered dynamically by JS depending on platform -->
+      </div>
+
+      <!-- Smart Connect Pane (Simulator Mode) -->
+      <div id="channel-smart-connect-pane" class="space-y-3 text-xs bg-white/[0.02] border border-amber-500/20 rounded-2xl p-4 hidden">
+        <div class="flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
+            <i class="fa-solid fa-flask text-sm"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-white" id="smart-pane-heading">Offline Sandbox Simulator Mode</h4>
+            <p class="text-[11px] text-gray-400 mt-0.5" id="smart-pane-desc">
+              Connects an offline simulated test handle without requiring developer API tokens. Perfect for testing UI, 12-second FFmpeg video rendering, and scheduled daylight queues before going live.
+            </p>
+          </div>
+        </div>
+        <div class="pt-2">
+          <button onclick="performQuickConnectCurrentChannel()" class="w-full py-2.5 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 shadow-lg transition">
+            <i class="fa-solid fa-flask"></i>
+            <span id="btn-quick-connect-label">🧪 Activate Offline Sandbox Simulator</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Test Status Result Box -->
+      <div id="channel-test-result" class="hidden p-3 rounded-xl border text-xs"></div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-between pt-3 border-t border-apple-border">
+        <button onclick="testCurrentChannelConnection()" id="btn-test-channel-modal" class="px-4 py-2 text-xs font-bold rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-amber-300 border border-apple-border transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-signal"></i>
+          <span>⚡ Test Live Connection</span>
+        </button>
+        <div class="flex items-center space-x-2 ml-auto">
+          <button onclick="closeChannelModal()" class="px-4 py-2 text-xs text-gray-400 hover:text-white">Close</button>
+          <button onclick="saveCurrentChannelCredentials()" id="btn-save-channel-modal" class="gold-btn px-5 py-2 rounded-full font-bold text-xs flex items-center space-x-1.5">
+            <i class="fa-solid fa-check"></i>
+            <span>Save & Link to Destination</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE PUBLISH PROGRESS / DISPATCH RESULTS -->
+  <div id="dispatch-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <div class="flex items-center space-x-2.5">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+          <h3 class="text-sm font-bold text-white">⚡ Live Multi-Channel Dispatch Engine</h3>
+        </div>
+        <button onclick="closeDispatchModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-2xl bg-white/[0.02] border border-apple-border flex items-center justify-between">
+          <span class="text-gray-400">Post Item:</span>
+          <span class="font-bold text-white max-w-xs truncate" id="dispatch-modal-item-title">Living Heritage Golden Fort</span>
+        </div>
+
+        <div class="space-y-2" id="dispatch-results-list">
+          <!-- Rendered dynamically: Instagram, Facebook, YouTube, LinkedIn, Pinterest -->
+        </div>
+
+        <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-300 text-[11px] flex items-center space-x-2">
+          <i class="fa-brands fa-telegram text-base"></i>
+          <span>Telegram Real-Time Dispatch Alert has been sent to your mobile bot.</span>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-apple-border flex justify-end">
+        <button onclick="closeDispatchModal()" class="gold-btn px-5 py-2 rounded-full font-bold text-xs">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD DESTINATION -->
+  <div id="dest-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <h3 class="text-sm font-bold text-white">Add New Destination Travel Hub</h3>
+        <button onclick="closeDestModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Destination Name (उदा. लेक्सा ट्रिप उदयपुर)</label>
+          <input type="text" id="modal-new-dest-name" placeholder="लेक्सा ट्रिप उदयपुर (Lexa Trip Udaipur)" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Slug / Identifier</label>
+          <input type="text" id="modal-new-dest-slug" placeholder="udaipur" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Tagline</label>
+          <input type="text" id="modal-new-dest-tagline" placeholder="City of Lakes & Royal Luxury Stays" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-3 border-t border-apple-border">
+        <button onclick="closeDestModal()" class="px-4 py-2 text-xs text-gray-400 hover:text-white">Cancel</button>
+        <button onclick="saveNewDestination()" class="gold-btn px-5 py-2 rounded-full font-bold text-xs">Save Destination</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & MASTER API KEYS SUITE -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+              <span>Settings & Master API Keys Suite</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-mono text-[9px] uppercase">Centralized Control</span>
+            </h3>
+            <p class="text-[11px] text-gray-400">Meta Graph API, Telegram Master Bot, Cloud HTTPS Callback & Anti-Spam Timers</p>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- SECTION 1: META / INSTAGRAM MASTER SUITE -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-apple-border space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white flex items-center space-x-1.5">
+            <i class="fa-brands fa-meta text-blue-400"></i>
+            <span>1. Meta (Facebook & Instagram) Official API</span>
+          </span>
+          <span class="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center space-x-1">
+            <i class="fa-solid fa-circle-check text-[9px]"></i>
+            <span>Lifetime Token Active (Never-Expiring)</span>
+          </span>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Meta App ID</label>
+            <input type="text" id="setting-meta-appid" value="1610475786797567" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Meta App Secret</label>
+            <input type="password" id="setting-meta-appsecret" value="c3c76a1853a1a213e67c2c9655914caf" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Master Lifetime Access Token (Controls ALL Destination Pages)</label>
+          <input type="password" id="setting-meta-lifetime-token" placeholder="EAAW4uB0xAf8BT..." class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-xs text-emerald-300 font-mono" />
+          <p class="text-[10px] text-gray-400 mt-1">यह टोकन आपके Facebook व Instagram के सभी पेजेस को 1-क्लिक में कंट्रोल करता है।</p>
+        </div>
+      </div>
+
+      <!-- SECTION 2: TELEGRAM MASTER BOT SUITE -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-apple-border space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white flex items-center space-x-1.5">
+            <i class="fa-brands fa-telegram text-sky-400"></i>
+            <span>2. Telegram Master Bot (@lexatrip_auto_bot)</span>
+          </span>
+          <span class="text-[10px] text-sky-400 font-semibold bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">Active Polling</span>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Telegram Bot Token</label>
+            <input type="password" id="setting-telegram-token" value="9283650493:AAEbHNXPtWnej_39TBrCQ3y8yXZUESR2D7E" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Master Bot Username</label>
+            <input type="text" id="setting-telegram-botusername" value="lexatrip_auto_bot" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Authorized Telegram User / Admin Chat ID</label>
+          <input type="text" id="setting-telegram-allowedchatid" value="8455865796" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          <p class="text-[10px] text-gray-400 mt-1">इस ID के अलावा कोई अन्य यूजर बॉट को कमांड नहीं दे सकता (Security Lock)।</p>
+        </div>
+      </div>
+
+      <!-- SECTION 3: ANTI-SPAM DISPATCH TIMERS & PUBLIC CLOUD URL -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-apple-border space-y-3">
+        <span class="text-xs font-bold text-white flex items-center space-x-1.5">
+          <i class="fa-solid fa-clock text-amber-400"></i>
+          <span>3. Anti-Spam Human Jitter & Cloud Server</span>
+        </span>
+        
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Min Post Interval</label>
+            <input type="number" id="setting-min-interval" value="60" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200" />
+            <p class="text-[10px] text-gray-500 mt-0.5">mins (default 60)</p>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Max Post Interval</label>
+            <input type="number" id="setting-max-interval" value="90" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200" />
+            <p class="text-[10px] text-gray-500 mt-0.5">mins (default 90)</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Public Cloud URL (for Meta Graph API Image Callbacks)</label>
+          <input type="text" id="setting-public-url" value="https://lexa-trip-automation.onrender.com" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          <p class="text-[10px] text-gray-500 mt-0.5">Render 24/7 Cloud Permanent HTTPS Endpoint.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-apple-border">
+        <button onclick="testTelegramAlert()" class="px-4 py-2 text-xs rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold transition flex items-center space-x-1.5">
+          <i class="fa-brands fa-telegram"></i>
+          <span>Test Bot Ping</span>
+        </button>
+        <div class="flex items-center space-x-2">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs text-gray-400 hover:text-white">Cancel</button>
+          <button onclick="saveSettingsModal()" class="gold-btn px-6 py-2.5 rounded-full font-bold text-xs shadow-lg">Save & Apply All Keys</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNIVERSAL AI ENGINE SETTINGS -->
+  <div id="ai-settings-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Universal AI Engine Settings</h3>
+            <p class="text-[10px] text-gray-400">Gemini (Free), OpenAI, Claude & Custom Endpoints</p>
+          </div>
+        </div>
+        <button onclick="closeAISettingsModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">AI Provider</label>
+          <select id="ai-setting-provider" onchange="onAIProviderChange(this.value)" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-white font-semibold">
+            <option value="gemini">Google Gemini (Recommended - Free Tier Available)</option>
+            <option value="openai">OpenAI (ChatGPT - gpt-4o-mini / gpt-4o)</option>
+            <option value="claude">Anthropic Claude (claude-3-5-sonnet)</option>
+            <option value="custom">Custom Endpoint (OpenAI-compatible Base URL + Key + Model)</option>
+          </select>
+        </div>
+
+        <!-- Gemini Box -->
+        <div id="ai-box-gemini" class="space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] flex items-center justify-between">
+            <span>Free Google AI Studio Key</span>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-bold border border-purple-500/30">Get Key ↗</a>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Gemini API Key</label>
+            <input type="password" id="ai-key-gemini" placeholder="AIzaSy..." class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Model</label>
+            <select id="ai-model-gemini" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono">
+              <option value="gemini-1.5-flash">gemini-1.5-flash (Fast & Free)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (Ultra Fast & Smart)</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro (Creative Pro)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- OpenAI Box -->
+        <div id="ai-box-openai" class="space-y-2.5 hidden">
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">OpenAI API Key</label>
+            <input type="password" id="ai-key-openai" placeholder="sk-..." class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Model Name</label>
+            <input type="text" id="ai-model-openai" value="gpt-4o-mini" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+        </div>
+
+        <!-- Claude Box -->
+        <div id="ai-box-claude" class="space-y-2.5 hidden">
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Anthropic Claude API Key</label>
+            <input type="password" id="ai-key-claude" placeholder="sk-ant-..." class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Model Name</label>
+            <input type="text" id="ai-model-claude" value="claude-3-5-sonnet-20241022" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+        </div>
+
+        <!-- Custom Box -->
+        <div id="ai-box-custom" class="space-y-2.5 hidden">
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Custom Base URL</label>
+            <input type="text" id="ai-custom-base-url" placeholder="https://api.groq.com/openai/v1 or https://openrouter.ai/api/v1" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Custom API Key</label>
+            <input type="password" id="ai-custom-key" placeholder="API Key / Bearer" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-300 mb-1">Model Name</label>
+            <input type="text" id="ai-custom-model" placeholder="e.g. llama-3.3-70b-versatile or deepseek-chat" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-apple-border">
+        <span class="text-[10px] text-gray-500 font-mono">Zero key? Local parser runs 100% offline.</span>
+        <div class="flex items-center space-x-2">
+          <button onclick="closeAISettingsModal()" class="px-4 py-2 text-xs text-gray-400 hover:text-white">Cancel</button>
+          <button onclick="saveAISettingsModal()" class="gold-btn px-5 py-2 rounded-full font-bold text-xs">Save AI Config</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FUTURISTIC SOCIAL CRM & LIVE DISPATCH CENTER -->
+  <div id="crm-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-5xl w-full p-5 sm:p-7 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto border border-apple-border">
+      
+      <!-- HEADER -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-apple-border/70 gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-black text-lg shadow-lg shadow-emerald-500/20">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-base font-bold text-white tracking-tight">Social CRM & Live Dispatch Center</h3>
+              <span id="crm-active-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold flex items-center space-x-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>🟢 24/7 ऑटो-पायलट सक्रिय</span>
+              </span>
+            </div>
+            <p class="text-xs text-gray-400 mt-0.5">
+              सक्रिय डेस्टिनेशन: <span id="crm-active-dest-name" class="text-amber-300 font-bold">लेक्सा ट्रिप जैसलमेर (Lexa Trip Jaisalmer)</span> · लाइव लिंक्स व रिपोर्ट ट्रैकर
+            </p>
+          </div>
+        </div>
+        <button onclick="closeCRMModal()" class="self-end sm:self-auto p-2 text-gray-400 hover:text-white rounded-xl hover:bg-white/5 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- CRM NAVIGATION TABS -->
+      <div class="flex items-center space-x-2 border-b border-white/10 pb-2.5 overflow-x-auto text-xs">
+        <button onclick="switchCRMTab('reports')" id="crm-tab-btn-reports" class="px-4 py-2 rounded-xl font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center space-x-2 transition shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-chart-line text-emerald-400"></i>
+          <span>📊 लाइव डिस्पैच रिपोर्ट & लिंक्स</span>
+        </button>
+        <button onclick="switchCRMTab('queue')" id="crm-tab-btn-queue" class="px-4 py-2 rounded-xl font-semibold text-gray-300 hover:text-white hover:bg-white/5 border border-transparent flex items-center space-x-2 transition whitespace-nowrap">
+          <i class="fa-solid fa-clock text-amber-400"></i>
+          <span>⏳ शेड्यूल्ड कतार (Queue)</span>
+          <span id="crm-tab-queue-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono">7</span>
+        </button>
+        <button onclick="switchCRMTab('leads')" id="crm-tab-btn-leads" class="px-4 py-2 rounded-xl font-semibold text-gray-300 hover:text-white hover:bg-white/5 border border-transparent flex items-center space-x-2 transition whitespace-nowrap">
+          <i class="fa-solid fa-comments text-purple-400"></i>
+          <span>💬 कस्टमर लीड्स & ऑटो-डीएम</span>
+        </button>
+        <button onclick="switchCRMTab('settings')" id="crm-tab-btn-settings" class="px-4 py-2 rounded-xl font-semibold text-gray-300 hover:text-white hover:bg-white/5 border border-transparent flex items-center space-x-2 transition whitespace-nowrap">
+          <i class="fa-solid fa-sliders text-sky-400"></i>
+          <span>⚙️ कनेक्टेड सोशल एकाउंट्स</span>
+        </button>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 1: 📊 LIVE DISPATCH REPORT & ACTUAL LINKS (DEFAULT)  -->
+      <!-- ======================================================== -->
+      <div id="crm-tab-reports" class="space-y-4">
+        
+        <!-- Summary Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-apple-border">
+            <span class="text-[11px] text-gray-400 font-medium">सफलतापूर्वक पब्लिश्ड</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="crm-stat-published" class="text-xl font-extrabold text-emerald-400">48</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-apple-border">
+            <span class="text-[11px] text-gray-400 font-medium">लाइव सोशल नेटवर्क्स</span>
+            <div class="flex items-center justify-between mt-1">
+              <span class="text-xl font-extrabold text-sky-400">6 / 6</span>
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-apple-border">
+            <span class="text-[11px] text-gray-400 font-medium">कतार में शेड्यूल्ड</span>
+            <div class="flex items-center justify-between mt-1">
+              <span id="crm-stat-queued" class="text-xl font-extrabold text-amber-300">7</span>
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-apple-border">
+            <span class="text-[11px] text-gray-400 font-medium">पॉलिसी व चैनल हेल्थ</span>
+            <div class="flex items-center justify-between mt-1">
+              <span class="text-xl font-extrabold text-teal-300">100%</span>
+              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Destination Direct Live Links Bar -->
+        <div class="p-3.5 rounded-2xl bg-black/40 border border-apple-border space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-200 flex items-center space-x-1.5">
+              <i class="fa-solid fa-arrow-up-right-from-square text-apple-gold text-[11px]"></i>
+              <span>लाइव डेस्टिनेशन चैनल्स (सीधे क्लिक करके वेरीफाई करें):</span>
+            </span>
+            <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              ● ऑल चैनल्स वेरिफाइड
+            </span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs pt-1">
+            <a href="https://www.facebook.com/profile.php?id=61594513580628" target="_blank" class="px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-facebook text-blue-400"></i>
+              <span>Facebook (Lexa Trip) ↗</span>
+            </a>
+            <a href="https://www.instagram.com/lexatripjaisalmer/" target="_blank" class="px-3 py-1.5 rounded-xl bg-pink-500/10 hover:bg-pink-500/25 text-pink-300 border border-pink-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-instagram text-pink-400"></i>
+              <span>Instagram (@lexatripjaisalmer) ↗</span>
+            </a>
+            <a href="https://t.me/lexatripjaisalmer" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-telegram text-sky-400"></i>
+              <span>Telegram (@lexatripjaisalmer) ↗</span>
+            </a>
+            <a href="https://www.pinterest.com/lexatripjaisalmer/" target="_blank" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-pinterest text-rose-400"></i>
+              <span>Pinterest ↗</span>
+            </a>
+            <a href="https://www.linkedin.com/company/144145872/" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-linkedin text-indigo-400"></i>
+              <span>LinkedIn ↗</span>
+            </a>
+            <a href="https://www.youtube.com/@lexatripjaisalmer" target="_blank" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-youtube text-red-400"></i>
+              <span>YouTube Shorts ↗</span>
+            </a>
+            <a href="https://lexatripjaisalmer.blogspot.com/" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-blog text-amber-400"></i>
+              <span>Blogger ↗</span>
+            </a>
+            <a href="https://bookings.lexatrip.com/" target="_blank" class="px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 font-bold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-ticket text-teal-400"></i>
+              <span>Bookings Portal ↗</span>
+            </a>
+            <a href="https://wa.me/919079854982" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold inline-flex items-center space-x-1.5 transition">
+              <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+              <span>WhatsApp (+91 90798 54982) ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Recent Dispatches List (with live clickable links for each post) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center space-x-2">
+              <i class="fa-solid fa-list-check text-emerald-400"></i>
+              <span>हाल ही में डिस्पैच की गई पोस्ट्स (लाइव लिंक्स सहित)</span>
+            </span>
+            <button onclick="loadCRMData()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-gray-300 border border-apple-border flex items-center space-x-1 transition">
+              <i class="fa-solid fa-arrows-rotate text-[10px]"></i>
+              <span>रीफ्रेश</span>
+            </button>
+          </div>
+
+          <div id="crm-dispatches-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 2: ⏳ UPCOMING SCHEDULED QUEUE                       -->
+      <!-- ======================================================== -->
+      <div id="crm-tab-queue" class="space-y-4 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-white/5 gap-2">
+          <div>
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+              <i class="fa-solid fa-clock text-amber-400"></i>
+              <span>शेड्यूल्ड कतार (Upcoming Timetable)</span>
+            </h4>
+            <p class="text-[11px] text-gray-400 mt-0.5">एंटी-स्पैम मानवीय अंतराल (60–90 मिनट) के अनुसार स्वचालित पब्लिशिंग</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="publishAllQueueNow()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-bolt text-amber-400"></i>
+              <span>⚡ 1-Click Publish All Now</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="crm-queue-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 3: 💬 CUSTOMER LEADS & AUTO-DM                       -->
+      <!-- ======================================================== -->
+      <div id="crm-tab-leads" class="space-y-4 hidden">
+        
+        <!-- Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-apple-border flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center space-x-1.5">
+                <i class="fa-solid fa-reply text-purple-400"></i>
+                <span>Auto-Reply to Comments</span>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-0.5">कमेंट्स पर स्मार्ट ऑटोमैटिक रिप्लाई</p>
+            </div>
+            <input type="checkbox" id="crm-toggle-autoreply" checked onchange="saveCRMToggles()" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-apple-border flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane text-blue-400"></i>
+                <span>Auto-DM to Inquiries</span>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-0.5">प्राइस/बुकिंग पूछने पर ऑटो-DM</p>
+            </div>
+            <input type="checkbox" id="crm-toggle-autodm" checked onchange="saveCRMToggles()" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Leads List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-300">Live Customer Leads & Interactions</span>
+            <button onclick="testCRMLeadSimulation()" class="px-2.5 py-1 rounded bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-gray-300 border border-apple-border flex items-center space-x-1 transition">
+              <i class="fa-solid fa-flask text-apple-gold"></i>
+              <span>Simulate Customer Inquiry</span>
+            </button>
+          </div>
+          <div id="crm-leads-feed" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 4: ⚙️ CONNECTED SOCIAL ACCOUNTS & MASTER TOKENS     -->
+      <!-- ======================================================== -->
+      <div id="crm-tab-settings" class="space-y-4 hidden">
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-apple-border space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-brands fa-meta text-blue-400"></i>
+              <span>Master Meta & Social CRM Connection</span>
+            </span>
+            <span class="text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>🟢 ऑटो-कनेक्टेड (Never-Expiring System Key)</span>
+            </span>
+          </div>
+
+          <!-- Auto-Loaded Live Destination Pages Card -->
+          <div class="p-3.5 rounded-xl bg-black/40 border border-emerald-500/20 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-white flex items-center space-x-1.5">
+                <i class="fa-solid fa-link text-emerald-400"></i>
+                <span>सक्रिय लिंक पेज (<span id="crm-active-dest-name-sub">लेक्सा ट्रिप जैसलमेर</span>):</span>
+              </span>
+              <span class="text-[10px] text-emerald-400 font-mono font-bold bg-emerald-500/10 px-2 py-0.5 rounded">100% सिंक्ड</span>
+            </div>
+            <div id="crm-active-pages-list" class="space-y-1.5 text-xs text-gray-300">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Master Token Inputs -->
+          <div class="space-y-2 pt-2 border-t border-apple-border/50">
+            <label class="block text-xs font-semibold text-gray-300">Master User Token (Never-Expiring)</label>
+            <input type="password" id="crm-master-token" placeholder="Master User Token (Auto-Loaded)" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 font-mono focus:border-emerald-400 outline-none" />
+            <div class="flex items-center space-x-2">
+              <input type="password" id="crm-app-secret" placeholder="App Secret (Auto-Loaded)" class="flex-1 bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 font-mono outline-none" />
+              <button onclick="syncAllMetaPagesFromMaster()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>⚡ Re-Detect All</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="flex items-center justify-between pt-3 border-t border-apple-border">
+        <span class="text-[11px] text-gray-500">100% Lifetime Free · Zero-Cost Architecture</span>
+        <button onclick="closeCRMModal()" class="px-6 py-2 text-xs rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white font-semibold transition">
+          बंद करें (Close)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN PROFILE & LOGO EDITOR -->
+  <div id="admin-profile-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card-elevated rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-apple-gold flex items-center justify-center text-base">
+            <i class="fa-solid fa-user-pen"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Administrator Profile</h3>
+            <p class="text-[11px] text-gray-400">एडमिन नाम व फोटो कस्टमाइज़ करें</p>
+          </div>
+        </div>
+        <button onclick="closeAdminProfileModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <!-- Photo Preview & Upload -->
+        <div class="flex items-center space-x-3.5 p-3 rounded-2xl bg-white/[0.03] border border-apple-border">
+          <img id="admin-modal-avatar-preview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" class="w-14 h-14 rounded-full object-cover border-2 border-apple-gold shadow-md" />
+          <div class="space-y-1.5 flex-1">
+            <label class="block font-semibold text-gray-300">Profile Photo</label>
+            <input type="file" id="admin-photo-file-input" accept="image/*" class="hidden" onchange="handleAdminPhotoUpload(event)" />
+            <button onclick="document.getElementById('admin-photo-file-input').click()" class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white font-semibold text-xs border border-white/10 flex items-center space-x-1.5">
+              <i class="fa-solid fa-camera text-apple-gold"></i>
+              <span>Upload New Photo</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Admin Display Name</label>
+          <input type="text" id="admin-name-input" value="Lexa Trip Admin" placeholder="Enter Admin Name" class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-white font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-300 mb-1">Or Photo URL (Direct Link)</label>
+          <input type="text" id="admin-photo-url-input" placeholder="https://..." class="w-full bg-[#0c0d14] border border-apple-border rounded-xl px-3 py-2 text-gray-200 font-mono text-[11px]" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-3 border-t border-apple-border">
+        <button onclick="closeAdminProfileModal()" class="px-4 py-2 text-xs text-gray-400 hover:text-white">Cancel</button>
+        <button onclick="saveAdminProfile()" class="gold-btn px-6 py-2 rounded-full font-bold text-xs">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REDDIT & QUORA AI COMMUNITY Q&A & ANTI-SPAM DRIP ENGINE -->
+  <div id="qa-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="glass-card rounded-3xl w-full max-w-6xl p-5 sm:p-7 space-y-6 max-h-[92vh] overflow-y-auto border border-rose-500/30 shadow-2xl shadow-rose-950/40 my-auto">
+      <!-- Modal Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-apple-border/50">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/20 to-red-600/20 border border-rose-500/40 flex items-center justify-center shadow-lg shadow-rose-500/10">
+            <i class="fa-brands fa-reddit text-rose-400 text-2xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-lg font-bold text-white">Reddit & Quora AI Community Q&A Engine</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold uppercase tracking-wider">100 Destinations Ready</span>
+            </div>
+            <p class="text-xs text-gray-400">Human-Friendly 80/20 Value Answers • Anti-Spam Drip Scheduler • Continuous Self-Learning</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button onclick="refreshQAQueue()" title="Refresh Drip Queue" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 border border-apple-border text-xs transition">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+          <button onclick="closeQAModal()" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-gray-400 hover:text-white transition">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- MANDATORY LINKS POLICY BADGE (STRICT ENFORCEMENT) -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-rose-950/30 via-slate-900 to-amber-950/20 border border-rose-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-shield-halved text-rose-400 text-sm"></i>
+          <span class="font-bold text-gray-200">Strict Redirection Policy:</span>
+          <span class="text-gray-400">Every answer automatically routes visitors to only verified master channels:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+            <i class="fa-solid fa-hotel mr-1 text-emerald-400"></i>bookings.lexatrip.com
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
+            <i class="fa-solid fa-globe mr-1 text-cyan-400"></i>lexatrip.com
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+            <i class="fa-brands fa-whatsapp mr-1 text-emerald-400"></i>+91 90798 54982
+          </span>
+        </div>
+      </div>
+
+      <!-- TWO COLUMN WORKSPACE: GENERATOR & PREVIEW -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- LEFT: INPUT & AI PROMPT CONFIG (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-4 rounded-2xl bg-[#0c0d14] border border-apple-border space-y-4">
+            <h4 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center space-x-2">
+              <i class="fa-solid fa-sliders text-rose-400"></i>
+              <span>Traveler Query & Target Settings</span>
+            </h4>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-400 mb-1">Target Platform</label>
+                <select id="qa-platform-select" class="w-full bg-[#141522] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 font-semibold focus:border-rose-500 outline-none">
+                  <option value="reddit">Reddit (r/rajasthan, r/travel)</option>
+                  <option value="quora">Quora (Travel Spaces & Questions)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-gray-400 mb-1">Destination</label>
+                <select id="qa-destination-select" class="w-full bg-[#141522] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 font-semibold focus:border-rose-500 outline-none">
+                  <option value="Jaisalmer">Jaisalmer (Golden Dunes)</option>
+                  <option value="Mount Abu">Mount Abu (Hill Oasis)</option>
+                  <option value="Udaipur">Udaipur (Lakes & Palaces)</option>
+                  <option value="Manali">Manali (Himachal Valley)</option>
+                  <option value="Goa">Goa (Beaches & Retreats)</option>
+                  <option value="All India">All India (Multi-Destination)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-gray-400 mb-1">Audience Intent / Category</label>
+              <select id="qa-category-select" class="w-full bg-[#141522] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 font-semibold focus:border-rose-500 outline-none">
+                <option value="family">👨‍👩‍👧 Family & Leisure (Safe, clean private dunes, authentic hospitality)</option>
+                <option value="corporate">🏢 Corporate Offsite & MICE (GST invoice, conference, Wi-Fi, team games)</option>
+                <option value="luxury">👑 Luxury Glamping & Couples (VIP Swiss tents, sunset champagne safari)</option>
+                <option value="budget">🎒 Budget & Solo Backpacker (Avoid roadside touts, authentic rates)</option>
+              </select>
+            </div>
+
+            <!-- QUICK SAMPLE QUESTION BUTTONS -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold text-gray-400">Quick Travel Questions</label>
+                <span class="text-[10px] text-gray-500">Click to fill</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="loadSampleQA(1)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[10px] text-gray-300 border border-apple-border transition">
+                  🏜️ Best Desert Camp?
+                </button>
+                <button type="button" onclick="loadSampleQA(2)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[10px] text-gray-300 border border-apple-border transition">
+                  🏢 60 Pax Corporate Offsite?
+                </button>
+                <button type="button" onclick="loadSampleQA(3)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[10px] text-gray-300 border border-apple-border transition">
+                  🐪 Safari Costs & Timings?
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-gray-400 mb-1">Traveler's Actual Question</label>
+              <textarea id="qa-question-input" rows="3" placeholder="Paste the real question from Reddit or Quora here..." class="w-full bg-[#141522] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:border-rose-500 outline-none font-sans"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-gray-400 mb-1">Optional Notes / Custom Touch</label>
+              <input type="text" id="qa-custom-notes" placeholder="e.g. emphasize private deep dunes, no loud DJ..." class="w-full bg-[#141522] border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:border-rose-500 outline-none" />
+            </div>
+
+            <button type="button" id="qa-generate-btn" onclick="generateAIAnswer()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs shadow-lg shadow-rose-600/20 flex items-center justify-center space-x-2 transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>⚡ Generate 100% Value-First Answer (Gemini AI)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: GENERATED ANSWER PREVIEW & ACTIONS (7 Cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="p-4 rounded-2xl bg-[#0c0d14] border border-apple-border space-y-3 flex flex-col h-full">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center space-x-2">
+                <i class="fa-solid fa-comment-dots text-emerald-400"></i>
+                <span>Generated Human-Friendly Answer</span>
+              </h4>
+              <div class="flex items-center space-x-1.5 text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Verified 3 Master Links Embedded</span>
+              </div>
+            </div>
+
+            <textarea id="qa-answer-preview" rows="12" placeholder="Your AI-crafted, ban-proof response will appear here. It includes 80% genuine insider travel value + 20% natural redirection to bookings.lexatrip.com, lexatrip.com, and WhatsApp." class="w-full flex-1 bg-[#141522] border border-apple-border rounded-xl p-3 text-xs text-gray-200 font-sans focus:border-rose-500 outline-none leading-relaxed"></textarea>
+
+            <!-- ACTION BUTTONS -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-apple-border/40">
+              <div class="flex items-center space-x-2">
+                <button type="button" onclick="copyQAAnswer()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-200 border border-apple-border text-xs font-bold transition flex items-center space-x-1.5">
+                  <i class="fa-regular fa-copy text-rose-400"></i>
+                  <span>1-Click Copy</span>
+                </button>
+                <a id="qa-target-link-btn" href="https://www.reddit.com/r/rajasthan/" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-300 border border-apple-border text-xs font-bold transition flex items-center space-x-1.5">
+                  <i class="fa-solid fa-arrow-up-right-from-square text-cyan-400"></i>
+                  <span>Open Target Forum</span>
+                </a>
+              </div>
+
+              <button type="button" onclick="addToQADripQueue()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-clock"></i>
+                <span>⏳ Add to Smart Drip Queue (45-60m)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: ANTI-SPAM SMART DRIP QUEUE & TIMELINE -->
+      <div class="p-4 rounded-2xl bg-[#0c0d14] border border-apple-border space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-apple-border/40">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h4 class="text-xs font-bold text-gray-200 uppercase tracking-wider">Anti-Spam Smart Drip Queue & Schedule</h4>
+            <span id="qa-queue-count" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-gray-400 font-mono">0 items</span>
+          </div>
+
+          <div class="flex items-center space-x-2 text-[11px] text-gray-400">
+            <span>🛡️ Account Safety Guard:</span>
+            <span class="text-emerald-400 font-bold">Max 3-5 answers/day per account</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-300">
+            <thead class="bg-white/5 text-[10px] text-gray-400 uppercase tracking-wider font-semibold">
+              <tr>
+                <th class="px-3 py-2 rounded-l-lg">Platform</th>
+                <th class="px-3 py-2">Destination</th>
+                <th class="px-3 py-2">Category</th>
+                <th class="px-3 py-2">Question Snippet</th>
+                <th class="px-3 py-2">Scheduled Drip Time</th>
+                <th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2 text-right rounded-r-lg">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="qa-queue-tbody" class="divide-y divide-apple-border/30">
+              <tr>
+                <td colspan="7" class="px-3 py-4 text-center text-gray-500">
+                  No queued responses yet. Generate and add Q&A above to activate anti-spam drip scheduling.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=12.0"></script>
+
+  <!-- =================================================================== -->
+  <!-- ⚡ LIVE WORK & BACKGROUND TASKS DRAWER / MODAL                     -->
+  <!-- =================================================================== -->
+  <div id="live-work-drawer" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="glass-card-elevated rounded-3xl max-w-2xl w-full p-6 space-y-5 border border-amber-500/30 shadow-2xl relative animate-fade-in">
+      
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shadow-md">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white flex items-center space-x-2">
+              <span>बैकएंड लाइव वर्क व टास्क मॉनिटर</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">24/7 Autopilot</span>
+            </h3>
+            <p class="text-xs text-gray-400">रील जनरेशन, AI इंजन और ऑटो-स्टोरेज क्लीनअप की रियल-टाइम स्थिति</p>
+          </div>
+        </div>
+        <button onclick="toggleLiveWorkDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center transition font-bold text-sm cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Live Tasks Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        
+        <!-- 1. Video Engine FFmpeg -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-solid fa-clapperboard text-amber-400"></i>
+              <span>Ultra HD 9:16 Video Engine</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">Ready</span>
+          </div>
+          <p class="text-[11px] text-gray-400">FFmpeg 60fps Vertical Engine. 1 फ़ोटो ➔ 9:16 मोशन रील, 5 फ़ोटो ➔ 6 रील्स!</p>
+          <div class="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+            <div id="live-work-video-progress" class="bg-gradient-to-r from-amber-500 to-yellow-300 h-1.5 rounded-full" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- 2. AI SEO & Caption Generator -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-solid fa-brain text-purple-400"></i>
+              <span>Google Gemini AI Engine</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-bold text-[10px]">Active</span>
+          </div>
+          <p class="text-[11px] text-gray-400">ऑटोमैटिक 3 मास्टर लिंक्स, ट्रैवल हैशटैग्स और हाई-कन्वर्जन सीटीए जनरेशन।</p>
+          <span class="text-[10px] text-gray-500 font-mono">Model: Gemini Flash Latest · Zero Latency</span>
+        </div>
+
+        <!-- 3. Scheduler & Human Anti-Spam Dispatch -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-solid fa-clock text-sky-400"></i>
+              <span>Anti-Spam Human Dispatcher</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold text-[10px]">60–90m Safe</span>
+          </div>
+          <p class="text-[11px] text-gray-400">सोशल मीडिया पॉलिसी सुरक्षा हेतु 1 से 1.5 घंटे का रैंडम मानवीय अंतराल।</p>
+          <div class="text-[10px] text-gray-400" id="live-work-next-task">आगामी टास्क: 24/7 ऑटोपायलट कतार सक्रिय।</div>
+        </div>
+
+        <!-- 4. Storage Auto-Cleanup & 0MB Load -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-solid fa-hard-drive text-emerald-400"></i>
+              <span>ऑटो-क्लीनअप (0MB Server Load)</span>
+            </span>
+            <button onclick="triggerStorageCleanupNow()" class="px-2 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-[10px] transition cursor-pointer">
+              🧹 खाली करें
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-400">पब्लिश होते ही फ़ोटो/वीडियो ऑटो-डिलीट हो जाती हैं। सोशल मीडिया अपने सर्वर पर हमेशा होस्ट रखता है।</p>
+          <div class="text-[10px] text-emerald-400 font-mono" id="live-work-storage-info">लोकल डिस्क: 100% स्वच्छ व सुरक्षित (0MB भार)</div>
+        </div>
+
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
+        <span class="text-gray-400 text-[11px]">बैकएंड बैकग्राउंड में स्वतंत्र रूप से काम करता रहेगा।</span>
+        <button onclick="toggleLiveWorkDrawer()" class="gold-btn px-5 py-2 rounded-full font-bold text-xs cursor-pointer">
+          ✕ बंद करें (Close)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

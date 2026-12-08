@@ -50,6 +50,10 @@ function initWebSocket() {
         if (status) status.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${data.message}</span>`;
       } else if (data.type === 'ITEM_PUBLISHED' || data.type === 'BATCH_SCHEDULED') {
         loadQueue();
+      } else if (data.type === 'META_AUTOMATION_PROGRESS' || data.type === 'META_AUTOMATION_BATCH') {
+        updateMetaLiveStatus(data);
+      } else if (data.type === 'META_AUTOMATION_ITEM_DONE') {
+        if (currentActiveView === 'meta-tg') loadMetaAutomation();
       }
     } catch (e) {}
   };
@@ -3392,7 +3396,7 @@ let isVaultUnlocked = false;
 
 function switchView(viewName) {
   currentActiveView = viewName;
-  const viewIds = ['dashboard', 'destinations', 'studio', 'crm', 'vault'];
+  const viewIds = ['dashboard', 'destinations', 'studio', 'crm', 'vault', 'meta-tg'];
   
   viewIds.forEach(id => {
     const el = document.getElementById('view-' + id);
@@ -3418,6 +3422,8 @@ function switchView(viewName) {
     renderDestinationsDirectory();
   } else if (viewName === 'crm') {
     loadCRMData();
+  } else if (viewName === 'meta-tg') {
+    loadMetaAutomation();
   } else if (viewName === 'vault') {
     if (!isVaultUnlocked) {
       const lockedEl = document.getElementById('vault-locked-state');
@@ -4122,4 +4128,408 @@ function initAgentSwarmMesh() {
     const now = new Date().toLocaleTimeString('en-IN', { hour12: false });
     ticker.textContent = `[${now}] ${tickerMessages[msgIdx]}`;
   }, 7000);
+}
+
+// =========================================================================
+// 🤖 META.AI MULTI-PROFILE -> TELEGRAM AUTOMATION UI
+// =========================================================================
+let metaAutoState = { settings: {}, profiles: [], destinations: [], history: [], runtime: {} };
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function updateMetaLiveStatus(payload) {
+  const el = document.getElementById('meta-tg-status-text');
+  if (!el) return;
+  if (payload.lastMessage) {
+    el.textContent = `Status: ${payload.lastMessage} (${payload.completed || 0}/${payload.total || 0} done, ${payload.failed || 0} failed)`;
+  } else if (payload.message) {
+    el.textContent = `Status: ${payload.message}`;
+  }
+}
+
+async function loadMetaAutomation() {
+  try {
+    const res = await fetch('/api/meta-automation/overview');
+    metaAutoState = await res.json();
+    renderMetaSettings();
+    renderMetaProfiles();
+    renderMetaDestinations();
+    renderMetaHistory();
+
+    const todayDone = (metaAutoState.destinations || []).reduce((acc, d) => acc + (d.todayCount || 0), 0);
+    const todayGoal = (metaAutoState.destinations || []).reduce((acc, d) => acc + (d.dailyTarget || 4), 0);
+    const badge = document.getElementById('meta-tg-stats-badge');
+    if (badge) {
+      badge.textContent = `Profiles: ${(metaAutoState.profiles || []).length} | Destinations: ${(metaAutoState.destinations || []).length} | Today: ${todayDone}/${todayGoal}`;
+    }
+    if (metaAutoState.runtime && metaAutoState.runtime.progress) {
+      updateMetaLiveStatus(metaAutoState.runtime.progress);
+    }
+  } catch (err) {
+    console.error('Failed loading Meta automation overview:', err);
+  }
+}
+
+function renderMetaSettings() {
+  const s = metaAutoState.settings || {};
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+  const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+  setChk('meta-set-enabled', s.schedulerEnabled !== false);
+  setVal('meta-set-bot-token', s.telegramBotToken || '');
+  setVal('meta-set-admin-chat', s.adminAlertChatId || '');
+  setVal('meta-set-command', s.defaultCommand || 'Next image with SEO');
+  setVal('meta-set-slots', Array.isArray(s.scheduleSlots) ? s.scheduleSlots.join(', ') : '08:00, 12:30, 17:00, 21:00');
+  setVal('meta-set-daily-target', s.dailyTargetPerDestination || 4);
+  setVal('meta-set-min-delay', s.minDelaySeconds || 15);
+  setVal('meta-set-max-delay', s.maxDelaySeconds || 25);
+  setChk('meta-set-headless', Boolean(s.headless));
+  setVal('meta-set-browser', s.browserChannel || 'msedge');
+}
+
+async function saveMetaSettings() {
+  const payload = {
+    schedulerEnabled: document.getElementById('meta-set-enabled')?.checked,
+    telegramBotToken: document.getElementById('meta-set-bot-token')?.value.trim(),
+    adminAlertChatId: document.getElementById('meta-set-admin-chat')?.value.trim(),
+    defaultCommand: document.getElementById('meta-set-command')?.value.trim() || 'Next image with SEO',
+    scheduleSlots: document.getElementById('meta-set-slots')?.value,
+    dailyTargetPerDestination: parseInt(document.getElementById('meta-set-daily-target')?.value, 10) || 4,
+    minDelaySeconds: parseInt(document.getElementById('meta-set-min-delay')?.value, 10) || 15,
+    maxDelaySeconds: parseInt(document.getElementById('meta-set-max-delay')?.value, 10) || 25,
+    headless: document.getElementById('meta-set-headless')?.checked,
+    browserChannel: document.getElementById('meta-set-browser')?.value || 'msedge'
+  };
+
+  const res = await fetch('/api/meta-automation/settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data.success) {
+    alert('✅ Meta.ai Automation Settings Saved!');
+    loadMetaAutomation();
+  } else {
+    alert('❌ Failed to save settings');
+  }
+}
+
+function renderMetaProfiles() {
+  const grid = document.getElementById('meta-profiles-grid');
+  const select = document.getElementById('meta-dest-profile');
+  const profiles = metaAutoState.profiles || [];
+  const destinations = metaAutoState.destinations || [];
+
+  if (select) {
+    const prev = select.value;
+    select.innerHTML = profiles
+      .map((p) => `<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`)
+      .join('');
+    if (prev && profiles.some((p) => p.id === prev)) select.value = prev;
+  }
+
+  if (!grid) return;
+  if (profiles.length === 0) {
+    grid.innerHTML = '<div class="text-xs text-gray-400">No profiles yet. Click "+ Add Profile".</div>';
+    return;
+  }
+
+  grid.innerHTML = profiles.map((p) => {
+    const destCount = destinations.filter((d) => d.profileId === p.id).length;
+    const statusBadge =
+      p.status === 'ready'
+        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px]">Ready</span>'
+        : p.status === 'needs_login'
+        ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px]">Needs Login/Popup</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px]">Not Logged In</span>';
+
+    return `
+      <div class="bg-[#0c0d14] border border-white/10 rounded-2xl p-4 space-y-3 text-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-white text-sm">${escHtml(p.name)}</div>
+            <div class="text-[10px] text-gray-400 font-mono">${escHtml(p.id)} · ${destCount} destination(s)</div>
+          </div>
+          ${statusBadge}
+        </div>
+        ${p.lastError ? `<div class="text-[11px] text-rose-300 bg-rose-500/10 rounded-lg px-2 py-1">${escHtml(p.lastError)}</div>` : ''}
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button onclick="openMetaProfileLogin('${escHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 font-semibold text-[11px]">
+            🔑 Open Browser
+          </button>
+          <button onclick="markMetaProfileReady('${escHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-semibold text-[11px]">
+            ✅ Mark Ready
+          </button>
+          <button onclick="closeMetaProfileBrowser('${escHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-[11px]">
+            ⏹ Close
+          </button>
+          <button onclick="deleteMetaProfile('${escHtml(p.id)}')" class="px-2 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-[11px] ml-auto">
+            🗑️
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function addMetaProfile() {
+  const input = document.getElementById('meta-new-profile-name');
+  const name = (input?.value || '').trim();
+  const res = await fetch('/api/meta-automation/profiles', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+  const data = await res.json();
+  if (data.success) {
+    if (input) input.value = '';
+    loadMetaAutomation();
+  }
+}
+
+async function openMetaProfileLogin(id) {
+  const statusEl = document.getElementById('meta-tg-status-text');
+  if (statusEl) statusEl.textContent = `Opening Edge browser for ${id}... Please log into Meta.ai in that window, then click "Mark Ready".`;
+  const res = await fetch(`/api/meta-automation/profiles/${encodeURIComponent(id)}/open-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: 'https://www.meta.ai/' })
+  });
+  const data = await res.json();
+  if (!data.success) {
+    alert('❌ Browser open failed: ' + (data.error || 'Unknown error'));
+  }
+}
+
+async function markMetaProfileReady(id) {
+  await fetch(`/api/meta-automation/profiles/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'ready', lastError: null })
+  });
+  loadMetaAutomation();
+}
+
+async function closeMetaProfileBrowser(id) {
+  await fetch(`/api/meta-automation/profiles/${encodeURIComponent(id)}/close-browser`, { method: 'POST' });
+}
+
+async function deleteMetaProfile(id) {
+  if (!confirm('Delete this Meta profile?')) return;
+  await fetch(`/api/meta-automation/profiles/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  loadMetaAutomation();
+}
+
+function toggleMetaBulkBox() {
+  const box = document.getElementById('meta-bulk-box');
+  if (box) box.classList.toggle('hidden');
+}
+
+async function addMetaDestination() {
+  const name = document.getElementById('meta-dest-name')?.value.trim();
+  const profileId = document.getElementById('meta-dest-profile')?.value;
+  const metaChatUrl = document.getElementById('meta-dest-url')?.value.trim();
+  const telegramChannelId = document.getElementById('meta-dest-tg')?.value.trim();
+  const dailyTarget = parseInt(document.getElementById('meta-dest-target')?.value, 10) || 4;
+
+  if (!name || !metaChatUrl || !telegramChannelId) {
+    return alert('कृपया Destination Name, Meta.ai Chat URL और Telegram Channel ID भरें।');
+  }
+
+  const res = await fetch('/api/meta-automation/destinations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, profileId, metaChatUrl, telegramChannelId, dailyTarget })
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('meta-dest-name').value = '';
+    document.getElementById('meta-dest-url').value = '';
+    document.getElementById('meta-dest-tg').value = '';
+    loadMetaAutomation();
+  } else {
+    alert('❌ ' + (data.error || 'Failed to add destination'));
+  }
+}
+
+async function importMetaBulkDestinations() {
+  const raw = document.getElementById('meta-bulk-textarea')?.value || '';
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const items = [];
+  for (const line of lines) {
+    const sep = line.includes('|') ? '|' : ',';
+    const parts = line.split(sep).map((p) => p.trim());
+    if (parts.length >= 4) {
+      items.push({
+        name: parts[0],
+        profileId: parts[1],
+        metaChatUrl: parts[2],
+        telegramChannelId: parts[3],
+        dailyTarget: parseInt(parts[4], 10) || 4
+      });
+    }
+  }
+
+  if (items.length === 0) {
+    return alert('कोई valid लाइन नहीं मिली। फॉर्मेट: Name | Profile | MetaChatURL | TelegramChannel');
+  }
+
+  const res = await fetch('/api/meta-automation/destinations/bulk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items })
+  });
+  const data = await res.json();
+  if (data.success) {
+    alert(`✅ ${data.count} destinations imported!`);
+    document.getElementById('meta-bulk-textarea').value = '';
+    toggleMetaBulkBox();
+    loadMetaAutomation();
+  }
+}
+
+function renderMetaDestinations() {
+  const tbody = document.getElementById('meta-destinations-tbody');
+  if (!tbody) return;
+  const search = (document.getElementById('meta-dest-search')?.value || '').toLowerCase().trim();
+  const profilesMap = new Map((metaAutoState.profiles || []).map((p) => [p.id, p.name]));
+  const list = (metaAutoState.destinations || []).filter((d) => {
+    if (!search) return true;
+    return (
+      (d.name || '').toLowerCase().includes(search) ||
+      (d.telegramChannelId || '').toLowerCase().includes(search) ||
+      (profilesMap.get(d.profileId) || '').toLowerCase().includes(search)
+    );
+  });
+
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-gray-400">अभी कोई डेस्टिनेशन नहीं है। ऊपर से जोड़ें या Bulk Import करें।</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map((d) => {
+    const profName = profilesMap.get(d.profileId) || d.profileId;
+    const statusColor =
+      d.lastStatus === 'sent' ? 'text-emerald-400' : d.lastStatus === 'failed' ? 'text-rose-400' : 'text-gray-400';
+
+    return `
+      <tr class="hover:bg-white/[0.02]">
+        <td class="py-2.5 pr-3 font-semibold text-white">
+          <div>${escHtml(d.name)}</div>
+          ${!d.enabled ? '<span class="text-[10px] text-amber-400">(Paused)</span>' : ''}
+        </td>
+        <td class="py-2.5 px-2 text-cyan-300">${escHtml(profName)}</td>
+        <td class="py-2.5 px-2 max-w-[180px] truncate font-mono text-[11px] text-gray-400">
+          <a href="${escHtml(d.metaChatUrl)}" target="_blank" class="hover:text-white underline">${escHtml(d.metaChatUrl)}</a>
+        </td>
+        <td class="py-2.5 px-2 font-mono text-emerald-300">${escHtml(d.telegramChannelId)}</td>
+        <td class="py-2.5 px-2 text-center font-mono text-amber-300">${d.todayCount || 0} / ${d.dailyTarget || 4}</td>
+        <td class="py-2.5 px-2 ${statusColor}" title="${escHtml(d.lastError || '')}">
+          ${escHtml(d.lastStatus || 'pending')}
+          ${d.lastError ? `<div class="text-[10px] text-rose-300 truncate max-w-[160px]">${escHtml(d.lastError)}</div>` : ''}
+        </td>
+        <td class="py-2.5 pl-2 text-right whitespace-nowrap space-x-1">
+          <button onclick="runMetaDestinationNow('${escHtml(d.id)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[11px]" title="Run 1x Now">▶ Run</button>
+          <button onclick="testMetaTelegram('${escHtml(d.telegramChannelId)}', '${escHtml(d.name)}')" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 text-[11px]" title="Test Telegram">📨 TG</button>
+          <button onclick="toggleMetaDestEnabled('${escHtml(d.id)}', ${!d.enabled})" class="px-2 py-1 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 text-[11px]">${d.enabled ? '⏸' : '▶'}</button>
+          <button onclick="deleteMetaDestination('${escHtml(d.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 text-[11px]">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function runMetaDestinationNow(id) {
+  const statusEl = document.getElementById('meta-tg-status-text');
+  if (statusEl) statusEl.textContent = 'Running Meta.ai generation + Telegram send... (Please wait ~20-45s)';
+  const res = await fetch(`/api/meta-automation/destinations/${encodeURIComponent(id)}/run`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    alert('✅ Image + SEO generated from Meta.ai and sent to Telegram!');
+  } else {
+    alert('❌ Failed: ' + (data.error || 'Unknown error'));
+  }
+  loadMetaAutomation();
+}
+
+async function testMetaTelegram(channelId, destinationName) {
+  const botToken = document.getElementById('meta-set-bot-token')?.value.trim();
+  const res = await fetch('/api/meta-automation/test-telegram', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ botToken, channelId, destinationName })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    alert(`✅ Telegram Test Message Sent to ${data.chatTitle || channelId}!`);
+  } else {
+    alert('❌ Telegram Test Failed: ' + (data.error || 'Unknown error'));
+  }
+}
+
+async function toggleMetaDestEnabled(id, enabled) {
+  await fetch(`/api/meta-automation/destinations/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled })
+  });
+  loadMetaAutomation();
+}
+
+async function deleteMetaDestination(id) {
+  if (!confirm('Delete this destination?')) return;
+  await fetch(`/api/meta-automation/destinations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  loadMetaAutomation();
+}
+
+async function runMetaBatch(mode) {
+  const res = await fetch('/api/meta-automation/run-batch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode })
+  });
+  const data = await res.json();
+  if (!data.started) {
+    alert('ℹ️ ' + (data.reason || data.error || 'Could not start batch'));
+  } else {
+    updateMetaLiveStatus({ lastMessage: `Batch running (${data.totalTasks} tasks across ${data.profileCount} profiles)...`, completed: 0, total: data.totalTasks, failed: 0 });
+  }
+}
+
+async function stopMetaBatch() {
+  const res = await fetch('/api/meta-automation/stop', { method: 'POST' });
+  const data = await res.json();
+  if (data.stopped) {
+    alert('⏹ Stop requested. Active profile will pause after finishing current image.');
+  }
+}
+
+function renderMetaHistory() {
+  const grid = document.getElementById('meta-history-grid');
+  if (!grid) return;
+  const list = (metaAutoState.history || []).slice(0, 12);
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="text-gray-400 col-span-full">अभी कोई पोस्ट हिस्ट्री नहीं है।</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map((item) => `
+    <div class="bg-[#0c0d14] border border-white/10 rounded-2xl p-3 space-y-2">
+      ${item.imageUrl ? `<img src="${escHtml(item.imageUrl)}" class="w-full h-36 object-cover rounded-xl border border-white/10" />` : ''}
+      <div class="flex items-center justify-between text-[11px]">
+        <span class="font-bold text-white truncate">${escHtml(item.destinationName)}</span>
+        <span class="${item.status === 'sent' ? 'text-emerald-400' : 'text-rose-400'} font-mono">${escHtml(item.status)}</span>
+      </div>
+      <div class="text-[10px] text-gray-400 font-mono">${escHtml(item.telegramChannelId || '')} · ${new Date(item.createdAt).toLocaleString()}</div>
+      ${item.seoText ? `<p class="text-[11px] text-gray-300 line-clamp-3 whitespace-pre-line">${escHtml(item.seoText)}</p>` : ''}
+      ${item.error ? `<p class="text-[11px] text-rose-300">${escHtml(item.error)}</p>` : ''}
+    </div>
+  `).join('');
 }

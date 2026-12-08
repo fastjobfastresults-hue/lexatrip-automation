@@ -30,6 +30,22 @@ class GoogleMasterAuth {
     this._youtubeTokenExpiry = 0;
   }
 
+  setMasterTokens({ clientId, clientSecret, refreshToken, accessToken, expiresIn } = {}) {
+    if (clientId) this.clientId = clientId;
+    if (clientSecret) this.clientSecret = clientSecret;
+    if (refreshToken) {
+      this.bloggerRefreshToken = refreshToken;
+      this.youtubeRefreshToken = refreshToken;
+    }
+    if (accessToken) {
+      const expiryMs = Date.now() + ((expiresIn || 3600) - 300) * 1000;
+      this._bloggerTokenCache = accessToken;
+      this._bloggerTokenExpiry = expiryMs;
+      this._youtubeTokenCache = accessToken;
+      this._youtubeTokenExpiry = expiryMs;
+    }
+  }
+
   async getBloggerAccessToken() {
     if (this._bloggerTokenCache && Date.now() < this._bloggerTokenExpiry) {
       return this._bloggerTokenCache;

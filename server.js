@@ -24,6 +24,11 @@ const QAEngine = require('./services/qaEngine');
 const qaEngine = new QAEngine();
 const { deepHealthHandler } = require('./services/deepHealth');
 const tokenLifetimeEngine = require('./services/tokenLifetimeEngine');
+const googleMasterAuth = require('./services/googleMasterAuth');
+const { store: metaAutomationStore, BUFFER_ROOT, getLocalDateStr } = require('./services/metaAutomationStore');
+const { exec } = require('child_process');
+const { metaPlaywrightEngine } = require('./services/metaPlaywrightEngine');
+const metaAutomationService = require('./services/metaAutomationService');
 
 const app = express();
 const server = http.createServer(app);
@@ -75,6 +80,7 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/public', express.static(path.join(__dirname, 'public')));
 app.use('/generated', express.static(path.join(__dirname, 'generated')));
+app.use('/buffer', express.static(BUFFER_ROOT));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/audio', express.static(path.join(__dirname, 'audio')));
 
@@ -85,6 +91,7 @@ function broadcast(data) {
   });
 }
 scheduler.setWsBroadcast(broadcast);
+metaAutomationService.setWsBroadcast(broadcast);
 
 wss.on('connection', ws => {
   ws.send(JSON.stringify({ type: 'CONNECTED', message: 'Lexa Trip Destination Hub Connected' }));
@@ -239,44 +246,61 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
     });
 
     const { access_token, refresh_token, expires_in } = tokenRes.data;
+    const tokenExpiryIso = new Date(Date.now() + (expires_in || 3600) * 1000).toISOString();
 
-    if (dest) {
-      if (dest.channels?.youtube) {
-        dest.channels.youtube.credentials = {
-          ...dest.channels.youtube.credentials,
+    googleMasterAuth.setMasterTokens({
+      clientId,
+      clientSecret,
+      refreshToken: refresh_token || undefined,
+      accessToken: access_token,
+      expiresIn: expires_in
+    });
+
+    const allDestinations = db.getDestinations ? db.getDestinations() : (dest ? [dest] : []);
+    let updatedDestCount = 0;
+    for (const targetDest of allDestinations) {
+      if (!targetDest?.channels) continue;
+      let changed = false;
+      if (targetDest.channels.youtube) {
+        targetDest.channels.youtube.credentials = {
+          ...targetDest.channels.youtube.credentials,
           accessToken: access_token,
-          refreshToken: refresh_token || dest.channels.youtube.credentials?.refreshToken,
+          refreshToken: refresh_token || targetDest.channels.youtube.credentials?.refreshToken,
           clientId,
           clientSecret,
-          tokenExpiry: new Date(Date.now() + (expires_in || 3600) * 1000).toISOString(),
+          tokenExpiry: tokenExpiryIso,
           isLifetime: true
         };
+        changed = true;
       }
-      if (dest.channels?.blogger) {
-        dest.channels.blogger.credentials = {
-          ...dest.channels.blogger.credentials,
+      if (targetDest.channels.blogger) {
+        targetDest.channels.blogger.credentials = {
+          ...targetDest.channels.blogger.credentials,
           accessToken: access_token,
-          refreshToken: refresh_token || dest.channels.blogger.credentials?.refreshToken || dest.channels.youtube?.credentials?.refreshToken,
+          refreshToken: refresh_token || targetDest.channels.blogger.credentials?.refreshToken || targetDest.channels.youtube?.credentials?.refreshToken,
           clientId,
           clientSecret,
-          tokenExpiry: new Date(Date.now() + (expires_in || 3600) * 1000).toISOString(),
-          blogId: dest.channels.blogger.credentials?.blogId || '4024327205805487932',
-          blogUrl: dest.channels.blogger.credentials?.blogUrl || 'https://lexatripjaisalmer.blogspot.com/',
+          tokenExpiry: tokenExpiryIso,
           publishMethod: 'api',
           isLifetime: true
         };
+        changed = true;
       }
-      if (dest.channels?.google_business) {
-        dest.channels.google_business.credentials = {
-          ...dest.channels.google_business.credentials,
+      if (targetDest.channels.google_business) {
+        targetDest.channels.google_business.credentials = {
+          ...targetDest.channels.google_business.credentials,
           accessToken: access_token,
-          refreshToken: refresh_token || dest.channels.google_business.credentials?.refreshToken || dest.channels.youtube?.credentials?.refreshToken,
+          refreshToken: refresh_token || targetDest.channels.google_business.credentials?.refreshToken || targetDest.channels.youtube?.credentials?.refreshToken,
           clientId,
           clientSecret,
           isLifetime: true
         };
+        changed = true;
       }
-      db.saveDestination(dest);
+      if (changed) {
+        db.saveDestination(targetDest);
+        updatedDestCount++;
+      }
     }
 
     // Sync global account in data.json
@@ -291,8 +315,8 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
             refreshToken: refresh_token || blogAcc.credentials?.refreshToken,
             clientId,
             clientSecret,
-            blogId: '4024327205805487932',
-            blogUrl: 'https://lexatripjaisalmer.blogspot.com/',
+            blogId: blogAcc.credentials?.blogId || '4024327205805487932',
+            blogUrl: blogAcc.credentials?.blogUrl || 'https://lexatripjaisalmer.blogspot.com/',
             publishMethod: 'api',
             isLifetime: true
           };
@@ -317,8 +341,8 @@ app.get('/api/auth/youtube/callback', async (req, res) => {
     res.send(`
       <div style="font-family: sans-serif; text-align: center; padding: 40px;">
         <h2 style="color: #16a34a;">✅ Google Cloud Services (YouTube Shorts + Blogger API v3) Connected!</h2>
-        <p>Lifetime Refresh Token has been securely saved for destination <b>${dest?.name || destId}</b>.</p>
-        <p>Shorts, Reels & Blogger Articles can now publish with zero maintenance and automatic lifetime refresh.</p>
+        <p>Permanent Refresh Token has been saved across <b>${updatedDestCount}</b> destinations and active master auth.</p>
+        <p>Shorts, Reels & Blogger Articles can now publish with automatic refresh.</p>
         <br/>
         <a href="/" style="background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none;">Go to Dashboard</a>
       </div>
@@ -1261,6 +1285,254 @@ app.get('/api/logs', (req, res) => {
   res.json(db.getLogs(parseInt(req.query.limit, 10) || 100));
 });
 
+// --- META.AI MULTI-PROFILE -> LOCAL BUFFER -> TELEGRAM AUTOMATION ---
+app.get('/api/meta-automation/overview', (req, res) => {
+  const data = metaAutomationStore.getAll();
+  const destinationsWithBuffer = data.destinations.map((d) => ({
+    ...d,
+    bufferSummary: metaAutomationStore.getDestinationBufferSummary(d)
+  }));
+  res.json({
+    settings: data.settings,
+    profiles: data.profiles,
+    destinations: destinationsWithBuffer,
+    history: data.history.slice(0, 60),
+    bufferRoot: BUFFER_ROOT,
+    runtime: metaAutomationService.getStatus()
+  });
+});
+
+app.post('/api/meta-automation/verify-bot', async (req, res) => {
+  try {
+    const result = await metaAutomationService.verifyTelegramBot(req.body?.botToken);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/meta-automation/destinations/:id/buffer', (req, res) => {
+  const dest = metaAutomationStore.getDestination(req.params.id);
+  if (!dest) return res.status(404).json({ error: 'Destination not found' });
+  res.json({
+    destination: dest,
+    buffer: metaAutomationStore.getDestinationBufferSummary(dest)
+  });
+});
+
+app.post('/api/meta-automation/destinations/:id/open-folder', (req, res) => {
+  const dest = metaAutomationStore.getDestination(req.params.id);
+  if (!dest) return res.status(404).json({ error: 'Destination not found' });
+  const folder = metaAutomationStore.getDestinationRootFolder(dest);
+  if (process.platform === 'win32') {
+    exec(`explorer.exe "${folder}"`);
+  }
+  res.json({ success: true, folder });
+});
+
+app.post('/api/meta-automation/destinations/:id/harvest', async (req, res) => {
+  try {
+    const dateStr = req.body?.dateStr || getLocalDateStr();
+    const result = await metaAutomationService.harvestOnePost(req.params.id, {
+      dateStr,
+      commandOverride: req.body?.command
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/destinations/:id/publish-next', async (req, res) => {
+  try {
+    const result = await metaAutomationService.publishNextFromBuffer(req.params.id, {
+      dateStr: req.body?.dateStr || getLocalDateStr(),
+      postId: req.body?.postId || null,
+      autoHarvestIfEmpty: req.body?.autoHarvestIfEmpty !== false
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/harvest', async (req, res) => {
+  try {
+    const result = await metaAutomationService.harvestBuffer({
+      destinationId: req.body?.destinationId || null,
+      daysAhead: req.body?.daysAhead || null
+    });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/publish-slot', async (req, res) => {
+  try {
+    const result = await metaAutomationService.publishScheduledSlot({
+      destinationId: req.body?.destinationId || null,
+      autoHarvestIfEmpty: req.body?.autoHarvestIfEmpty !== false
+    });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.put('/api/meta-automation/settings', (req, res) => {
+  const updated = metaAutomationStore.updateSettings(req.body || {});
+  res.json({ success: true, settings: updated });
+});
+
+app.post('/api/meta-automation/profiles', (req, res) => {
+  const profile = metaAutomationStore.addProfile(req.body || {});
+  res.json({ success: true, profile });
+});
+
+app.put('/api/meta-automation/profiles/:id', (req, res) => {
+  const updated = metaAutomationStore.updateProfile(req.params.id, req.body || {});
+  if (!updated) return res.status(404).json({ error: 'Profile not found' });
+  res.json({ success: true, profile: updated });
+});
+
+app.delete('/api/meta-automation/profiles/:id', async (req, res) => {
+  await metaPlaywrightEngine.closeProfile(req.params.id);
+  const removed = metaAutomationStore.deleteProfile(req.params.id);
+  if (!removed) return res.status(404).json({ error: 'Profile not found' });
+  res.json({ success: true });
+});
+
+app.post('/api/meta-automation/profiles/:id/open-login', async (req, res) => {
+  try {
+    const result = await metaPlaywrightEngine.openForLogin(
+      req.params.id,
+      req.body?.url,
+      (framePayload) => broadcast(framePayload)
+    );
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/profiles/:id/remote-input', async (req, res) => {
+  try {
+    const result = await metaPlaywrightEngine.sendRemoteInput(req.params.id, req.body || {});
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/profiles/:id/verify-session', async (req, res) => {
+  try {
+    const result = await metaPlaywrightEngine.verifySession(req.params.id);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ verified: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/profiles/:id/close-browser', async (req, res) => {
+  const closed = await metaPlaywrightEngine.closeProfile(req.params.id);
+  res.json({ success: true, closed });
+});
+
+app.get('/api/meta-automation/profiles/:id/login-script', (req, res) => {
+  const profile = metaAutomationStore.getProfile(req.params.id);
+  if (!profile) return res.status(404).send('Profile not found');
+  const absDir = path.isAbsolute(profile.userDataDir)
+    ? profile.userDataDir
+    : path.join(__dirname, profile.userDataDir);
+  if (!fs.existsSync(absDir)) fs.mkdirSync(absDir, { recursive: true });
+  const edgePath = fs.existsSync('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe')
+    ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
+    : 'msedge.exe';
+  const safeName = profile.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const batContent = [
+    '@echo off',
+    `title Login - ${profile.name}`,
+    `start "" "${edgePath}" --user-data-dir="${absDir}" --no-first-run --new-window "https://www.meta.ai/"`,
+    'exit'
+  ].join('\r\n');
+  res.setHeader('Content-Type', 'application/x-bat');
+  res.setHeader('Content-Disposition', `attachment; filename="Login_${safeName}.bat"`);
+  res.send(batContent);
+});
+
+app.post('/api/meta-automation/destinations', (req, res) => {
+  const { name, metaChatUrl, telegramChannelId } = req.body || {};
+  if (!name || !metaChatUrl || !telegramChannelId) {
+    return res.status(400).json({ error: 'name, metaChatUrl, and telegramChannelId are required' });
+  }
+  const dest = metaAutomationStore.addDestination(req.body);
+  res.json({ success: true, destination: dest });
+});
+
+app.post('/api/meta-automation/destinations/bulk', (req, res) => {
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  const added = metaAutomationStore.bulkImportDestinations(items);
+  res.json({ success: true, count: added.length, destinations: added });
+});
+
+app.put('/api/meta-automation/destinations/:id', (req, res) => {
+  const updated = metaAutomationStore.updateDestination(req.params.id, req.body || {});
+  if (!updated) return res.status(404).json({ error: 'Destination not found' });
+  res.json({ success: true, destination: updated });
+});
+
+app.delete('/api/meta-automation/destinations/:id', (req, res) => {
+  const removed = metaAutomationStore.deleteDestination(req.params.id);
+  if (!removed) return res.status(404).json({ error: 'Destination not found' });
+  res.json({ success: true });
+});
+
+app.post('/api/meta-automation/destinations/:id/run', async (req, res) => {
+  try {
+    const result = await metaAutomationService.publishNextFromBuffer(req.params.id, {
+      autoHarvestIfEmpty: true
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/test-telegram', async (req, res) => {
+  try {
+    const result = await metaAutomationService.testTelegramChannel(req.body || {});
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/discover-channels', async (req, res) => {
+  try {
+    const result = await metaAutomationService.discoverChannels(req.body?.botToken);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message, channels: [] });
+  }
+});
+
+app.post('/api/meta-automation/run-batch', async (req, res) => {
+  try {
+    const mode = req.body?.mode || 'publish';
+    const result = mode === 'harvest'
+      ? await metaAutomationService.harvestBuffer()
+      : await metaAutomationService.publishScheduledSlot({ autoHarvestIfEmpty: true });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/meta-automation/stop', (req, res) => {
+  res.json(metaAutomationService.stopBatch());
+});
+
 // Process Level Resilience & Memory Protection for Cloud Hosting
 process.on('uncaughtException', (err) => {
   console.error('[Process UncaughtException]:', err.message, err.stack);
@@ -1283,32 +1555,22 @@ setInterval(() => {
 // Start Server & Background Services
 server.listen(PORT, '0.0.0.0', async () => {
   console.log(`================================================================`);
-  console.log(`🌟 LEXA TRIP MULTI-DESTINATION AUTOMATION ENGINE RUNNING 🌟`);
+  console.log(`🌟 LEXA TRIP META.AI -> BUFFER -> TELEGRAM ENGINE RUNNING 🌟`);
   console.log(`📡 Localhost URL: http://localhost:${PORT}`);
   console.log(`================================================================`);
-  scheduler.start();
-  folderWatcher.start();
-  telegramBot.start();
+  metaAutomationService.startScheduler();
 
-  try {
-    const publicUrl = await tunnelService.start(PORT);
-    if (publicUrl) {
-      console.log(`🔗 Meta/Instagram Graph API Public Callback: ${publicUrl}`);
-    }
-  } catch (err) {
-    console.error('Tunnel notice:', err.message);
-  }
-
-  // Render Anti-Spin-Down Keep-Alive (Runs every 9 mins so Render never spins down)
-  const keepAliveUrl = process.env.PUBLIC_BASE_URL || 'https://lexa-trip-automation.onrender.com';
-  if (keepAliveUrl && keepAliveUrl.startsWith('http')) {
-    setInterval(async () => {
-      try {
-        await axios.get(`${keepAliveUrl}/health`, { timeout: 15000 });
-        console.log(`[KeepAlive] 💓 Pinged ${keepAliveUrl}/health - server remaining active.`);
-      } catch (e) {
-        console.warn('[KeepAlive] Ping notice:', e.message);
+  if (process.env.ENABLE_LEGACY_SOCIAL_OS === 'true') {
+    scheduler.start();
+    folderWatcher.start();
+    telegramBot.start();
+    try {
+      const publicUrl = await tunnelService.start(PORT);
+      if (publicUrl) {
+        console.log(`🔗 Meta/Instagram Graph API Public Callback: ${publicUrl}`);
       }
-    }, 9 * 60 * 1000);
+    } catch (err) {
+      console.error('Tunnel notice:', err.message);
+    }
   }
 });

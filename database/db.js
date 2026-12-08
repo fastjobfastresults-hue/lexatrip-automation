@@ -202,6 +202,73 @@ class Database {
         current.destinations = defaultData.destinations;
         changed = true;
       }
+
+      // Auto-hydrate all 111 destinations & verified public IDs from destinations_seed.json
+      // Ensures Render restarts never revert to 14 fallback destinations or wrong Page/Blog/TG IDs
+      const SEED_FILE = path.join(__dirname, 'destinations_seed.json');
+      if (fs.existsSync(SEED_FILE)) {
+        try {
+          const seedList = JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8'));
+          const existingById = new Map(current.destinations.map(d => [d.id, d]));
+
+          for (const seedDest of seedList) {
+            const cur = existingById.get(seedDest.id);
+            if (!cur) {
+              current.destinations.push(seedDest);
+              changed = true;
+              continue;
+            }
+            // Merge missing/fallback IDs cleanly without overwriting live tokens
+            cur.channels = cur.channels || {};
+            if (seedDest.channels?.facebook?.credentials?.pageId) {
+              cur.channels.facebook = cur.channels.facebook || { enabled: true, credentials: {} };
+              cur.channels.facebook.credentials = cur.channels.facebook.credentials || {};
+              const curFbId = cur.channels.facebook.credentials.pageId;
+              // Fix empty or stale Jaisalmer/Tirupati/Rajasthan fallback IDs
+              if (!curFbId || (seedDest.slug !== 'jaisalmer' && seedDest.slug !== 'tirupati' && seedDest.slug !== 'rajasthan' && (curFbId === '1190728550800516' || curFbId === '1385624654624388' || curFbId === '1288622184340792'))) {
+                cur.channels.facebook.credentials.pageId = seedDest.channels.facebook.credentials.pageId;
+                changed = true;
+              }
+            }
+            if (seedDest.channels?.blogger?.credentials?.blogId) {
+              cur.channels.blogger = cur.channels.blogger || { enabled: true, credentials: {} };
+              cur.channels.blogger.credentials = cur.channels.blogger.credentials || {};
+              const curBlogId = cur.channels.blogger.credentials.blogId;
+              if (!curBlogId || (seedDest.slug !== 'jaisalmer' && curBlogId === '4024327205805487932')) {
+                cur.channels.blogger.credentials.blogId = seedDest.channels.blogger.credentials.blogId;
+                cur.channels.blogger.credentials.blogUrl = seedDest.channels.blogger.credentials.blogUrl;
+                changed = true;
+              }
+            }
+            if (seedDest.channels?.youtube?.credentials?.channelId) {
+              cur.channels.youtube = cur.channels.youtube || { enabled: true, credentials: {} };
+              cur.channels.youtube.credentials = cur.channels.youtube.credentials || {};
+              if (!cur.channels.youtube.credentials.channelId) {
+                cur.channels.youtube.credentials.channelId = seedDest.channels.youtube.credentials.channelId;
+                changed = true;
+              }
+            }
+            if (seedDest.telegram?.channelId) {
+              cur.telegram = cur.telegram || {};
+              if (cur.telegram.channelId !== seedDest.telegram.channelId) {
+                cur.telegram.channelId = seedDest.telegram.channelId;
+                changed = true;
+              }
+            } else if (seedDest.slug === 'varanasi' && cur.telegram?.channelId === '-1003714182430') {
+              // Remove wrongly auto-bound Bengaluru channel ID from Varanasi
+              cur.telegram.channelId = '';
+              changed = true;
+            }
+            if (seedDest.telegram?.channelUsername && !cur.telegram?.channelUsername) {
+              cur.telegram = cur.telegram || {};
+              cur.telegram.channelUsername = seedDest.telegram.channelUsername;
+              changed = true;
+            }
+          }
+        } catch (seedErr) {
+          console.warn('[Database] Seed hydration warning:', seedErr.message);
+        }
+      }
       // Ensure each destination has defaultChannels
       current.destinations.forEach(dest => {
         if (!dest.defaultChannels) {
