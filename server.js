@@ -29,6 +29,7 @@ const { store: metaAutomationStore, BUFFER_ROOT, getLocalDateStr } = require('./
 const { exec } = require('child_process');
 const { metaPlaywrightEngine } = require('./services/metaPlaywrightEngine');
 const metaAutomationService = require('./services/metaAutomationService');
+const { buildTrackerReport, buildTrackerWorkbookBuffer } = require('./services/trackerService');
 
 const app = express();
 const server = http.createServer(app);
@@ -112,6 +113,53 @@ const upload = multer({ storage, limits: { fileSize: 40 * 1024 * 1024 } });
 // Dashboard Home
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get(['/status-sheet', '/tracker'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'status-sheet.html'));
+});
+
+async function buildLiveServerTrackerReport(req) {
+  const destinations = db.getDestinations ? db.getDestinations() : [];
+  const data = db.getData ? db.getData() : {};
+  const metaToken = data?.masterCredentials?.metaToken || process.env.META_MASTER_TOKEN || '';
+  const host = req.get('host') || 'lexa-trip-automation.onrender.com';
+  const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+  const sourceUrl = `${protocol}://${host}`;
+  const verify = req.query.verify === '1' || req.query.verify === 'true';
+
+  return buildTrackerReport({
+    destinations,
+    metaToken,
+    sourceUrl,
+    ytLiveChecker: verify
+      ? async (d) => {
+          const r = await channelTester.testChannel('youtube', d.channels?.youtube?.credentials || {});
+          return Boolean(r.success);
+        }
+      : null
+  });
+}
+
+app.get('/api/tracker/status', async (req, res) => {
+  try {
+    const report = await buildLiveServerTrackerReport(req);
+    res.json({ syncedAtIST: report.syncedAtIST, summary: report.summary, items: report.items });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/tracker/export.xlsx', async (req, res) => {
+  try {
+    const report = await buildLiveServerTrackerReport(req);
+    const buf = buildTrackerWorkbookBuffer(report);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="LexaTrip_Master_Tracker.xlsx"');
+    res.send(buf);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // --- AUTH & GOOGLE SSO ---

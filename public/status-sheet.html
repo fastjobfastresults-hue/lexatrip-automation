@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexaTrip • Live Social Media Status Sheet (111 Destinations)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body {
+      background: #070b14;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .badge-live { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-pend { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-fall { background: rgba(100, 116, 139, 0.16); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .chip-active { background: #10b981; color: #041019; font-weight: 700; }
+    .chip-idle { background: rgba(255,255,255,0.05); color: #cbd5e1; }
+    .chip-idle:hover { background: rgba(255,255,255,0.1); }
+    thead th { position: sticky; top: 0; z-index: 20; background: #0f172a; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-white/10 bg-[#0b1120]/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-sky-400 flex items-center justify-center text-slate-950 font-black">
+          <i class="fa-solid fa-table"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-white">LexaTrip Live Status Excel Sheet (111 Destinations)</h1>
+          <p class="text-[11px] text-slate-400" id="sync-meta">Loading live statuses from server...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="/api/tracker/export.xlsx" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition flex items-center space-x-1.5 shadow">
+          <i class="fa-solid fa-file-excel"></i>
+          <span>Download Excel (.xlsx)</span>
+        </a>
+        <button onclick="loadSheet(true)" id="btn-verify" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-rotate"></i>
+          <span>Live Re-Verify</span>
+        </button>
+        <button onclick="copySummaryReport()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-copy"></i>
+          <span>Copy Report</span>
+        </button>
+        <a href="/api/auth/youtube/connect-all" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-semibold">
+          Google Hub
+        </a>
+        <a href="/legacy/" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-amber-300 border border-amber-500/30 font-semibold">
+          Social OS &amp; CRM
+        </a>
+        <a href="/" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 font-semibold">
+          Meta.ai
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-4 py-4 space-y-4 flex-1">
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5" id="kpi-grid"></div>
+
+    <!-- Filter & Search -->
+    <div class="panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs" id="filter-chips">
+        <button onclick="setFilter('all')" data-f="all" class="chip-active px-3 py-1.5 rounded-lg transition">All (111)</button>
+        <button onclick="setFilter('live_any')" data-f="live_any" class="chip-idle px-3 py-1.5 rounded-lg transition">Live Platforms Only</button>
+        <button onclick="setFilter('fb_live')" data-f="fb_live" class="chip-idle px-3 py-1.5 rounded-lg transition">FB Live</button>
+        <button onclick="setFilter('fb_pending')" data-f="fb_pending" class="chip-idle px-3 py-1.5 rounded-lg transition">7 Pending FB</button>
+        <button onclick="setFilter('yt_real')" data-f="yt_real" class="chip-idle px-3 py-1.5 rounded-lg transition">15 YouTube Channels</button>
+        <button onclick="setFilter('bl_real')" data-f="bl_real" class="chip-idle px-3 py-1.5 rounded-lg transition">21 Blogger Blogs</button>
+        <button onclick="setFilter('tg_live')" data-f="tg_live" class="chip-idle px-3 py-1.5 rounded-lg transition">Telegram Live</button>
+      </div>
+      <div class="flex items-center space-x-2 w-full sm:w-72">
+        <input id="search-box" oninput="renderRows()" type="text" placeholder="Search city (Udaipur, Jaisalmer, Goa...)" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400" />
+      </div>
+    </div>
+
+    <!-- Live Test Toast / Diagnostics Output -->
+    <div id="diag-box" class="hidden panel rounded-2xl p-3 border-emerald-500/40 bg-slate-900/95 text-xs space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-emerald-300" id="diag-title">Diagnostic Result</span>
+        <div class="flex items-center space-x-2">
+          <button onclick="copyDiag()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200">Copy Error/Report</button>
+          <button onclick="document.getElementById('diag-box').classList.add('hidden')" class="px-2 py-1 text-slate-400 hover:text-white">&times;</button>
+        </div>
+      </div>
+      <pre id="diag-pre" class="text-[11px] text-slate-300 whitespace-pre-wrap font-mono bg-black/30 p-2 rounded-lg"></pre>
+    </div>
+
+    <!-- Spreadsheet Table -->
+    <div class="panel rounded-2xl overflow-hidden">
+      <div class="overflow-auto max-h-[68vh]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="text-[11px] uppercase tracking-wider text-slate-300 border-b border-white/15">
+            <tr>
+              <th class="px-3 py-2.5">#</th>
+              <th class="px-3 py-2.5">Destination</th>
+              <th class="px-3 py-2.5">State</th>
+              <th class="px-3 py-2.5">Overall</th>
+              <th class="px-3 py-2.5">Facebook</th>
+              <th class="px-3 py-2.5">Instagram</th>
+              <th class="px-3 py-2.5">YouTube</th>
+              <th class="px-3 py-2.5">Blogger</th>
+              <th class="px-3 py-2.5">Telegram</th>
+              <th class="px-3 py-2.5">LinkedIn</th>
+              <th class="px-3 py-2.5">Pinterest</th>
+              <th class="px-3 py-2.5">Next Action</th>
+              <th class="px-3 py-2.5">Test</th>
+            </tr>
+          </thead>
+          <tbody id="sheet-body" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let reportData = null;
+    let activeFilter = 'all';
+
+    function badgeHtml(status, detail = '') {
+      const s = String(status || '');
+      let cls = 'badge-fall';
+      let label = s;
+      if (s.includes('SUCCEEDED') || s.includes('CONFIGURED') || s.startsWith('✅')) {
+        cls = 'badge-live';
+        label = s.includes('CONFIGURED') ? '✅ CONFIGURED' : '✅ LIVE';
+      } else if (s.includes('PENDING') || s.includes('TOKEN 401') || s.startsWith('⚠️') || s.startsWith('⏳')) {
+        cls = 'badge-pend';
+        label = s.includes('401') ? '⚠️ TOKEN 401' : '⏳ PENDING';
+      } else if (s.includes('FALLBACK')) {
+        cls = 'badge-fall';
+        label = '🔁 FALLBACK';
+      } else if (s.includes('NOT CREATED')) {
+        cls = 'badge-fall';
+        label = '➖ NOT CREATED';
+      }
+      const sub = detail ? `<div class="text-[10px] text-slate-400 truncate max-w-[140px]" title="${escapeHtml(detail)}">${escapeHtml(detail)}</div>` : '';
+      return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${cls}" title="${escapeHtml(s + (detail ? ' — ' + detail : ''))}">${label}</span>${sub}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      document.querySelectorAll('#filter-chips button').forEach(btn => {
+        btn.className = (btn.dataset.f === f ? 'chip-active' : 'chip-idle') + ' px-3 py-1.5 rounded-lg transition';
+      });
+      renderRows();
+    }
+
+    function renderKpis() {
+      const s = reportData.summary;
+      const cards = [
+        ['Destinations', s.totalDestinations, 'Total', 'text-white'],
+        ['Facebook', s.uniqueFbLive, `${s.pendingFbCount} Personal Pending`, 'text-emerald-400'],
+        ['Instagram', s.uniqueIgLive, 'Linked via Meta', 'text-pink-400'],
+        ['YouTube', `${s.uniqueYtLive}/${s.uniqueYtLive + s.uniqueYtPending}`, `${s.uniqueYtPending} Pending`, 'text-red-400'],
+        ['Blogger', `${s.uniqueBloggerLive}/${s.uniqueBloggerLive}`, 'Full API Access', 'text-orange-400'],
+        ['Telegram', s.telegramConfigured, `${s.totalDestinations - s.telegramConfigured} Pending`, 'text-sky-400'],
+        ['LinkedIn', s.linkedinLive, 'Profile Live', 'text-blue-400'],
+        ['Pinterest', '401', 'Needs Token Refresh', 'text-amber-400']
+      ];
+      document.getElementById('kpi-grid').innerHTML = cards.map(([title, val, sub, color]) => `
+        <div class="panel rounded-xl p-2.5">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">${title}</div>
+          <div class="text-lg font-black ${color}">${val}</div>
+          <div class="text-[10px] text-slate-400 truncate">${sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderRows() {
+      if (!reportData) return;
+      const q = (document.getElementById('search-box').value || '').toLowerCase().trim();
+      const filtered = reportData.items.filter(item => {
+        if (q && !(item.name + ' ' + item.id + ' ' + item.state + ' ' + item.fbName + ' ' + item.igHandle).toLowerCase().includes(q)) {
+          return false;
+        }
+        if (activeFilter === 'live_any') return item.liveCoreCount > 0 || item.tgStatus.startsWith('✅');
+        if (activeFilter === 'fb_live') return item.fbStatus.startsWith('✅');
+        if (activeFilter === 'fb_pending') return item.fbStatus.startsWith('⏳ PENDING PORTFOLIO');
+        if (activeFilter === 'yt_real') return item.ytCid && item.ytCid.startsWith('UC') && !item.ytStatus.startsWith('🔁');
+        if (activeFilter === 'bl_real') return item.blId && /^\d+$/.test(item.blId) && !item.blStatus.startsWith('🔁');
+        if (activeFilter === 'tg_live') return item.tgStatus.startsWith('✅');
+        return true;
+      });
+
+      document.getElementById('sheet-body').innerHTML = filtered.map((it, i) => `
+        <tr class="hover:bg-white/[0.03] transition">
+          <td class="px-3 py-2 text-slate-500 font-mono">${i + 1}</td>
+          <td class="px-3 py-2">
+            <div class="font-bold text-white whitespace-nowrap">${escapeHtml(it.name)}</div>
+            <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(it.id)}</div>
+          </td>
+          <td class="px-3 py-2 text-slate-300 whitespace-nowrap">${escapeHtml(it.state)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.overallStatus)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.fbStatus, it.fbName || it.fbPid)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.igStatus, it.igHandle || it.igId)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.ytStatus, it.ytTitle || it.ytCid)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.blStatus, it.blogDomain || it.blId)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.tgStatus, it.tgId)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.liStatus)}</td>
+          <td class="px-3 py-2">${badgeHtml(it.pinStatus)}</td>
+          <td class="px-3 py-2 text-[11px] text-slate-300 max-w-[210px]">${escapeHtml(it.nextAction)}</td>
+          <td class="px-3 py-2">
+            <button onclick="runRowLiveTest('${escapeHtml(it.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/30 font-bold whitespace-nowrap">⚡ Test</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function runRowLiveTest(destId) {
+      const box = document.getElementById('diag-box');
+      const pre = document.getElementById('diag-pre');
+      document.getElementById('diag-title').textContent = `Testing Live Channels for ${destId}...`;
+      pre.textContent = 'Running real API verification...';
+      box.classList.remove('hidden');
+
+      try {
+        const dest = await fetch('/api/destinations/' + encodeURIComponent(destId)).then(r => r.json());
+        const ch = dest.channels || {};
+        const platforms = ['facebook', 'instagram', 'youtube', 'blogger', 'linkedin', 'pinterest'];
+        const results = {};
+        await Promise.all(platforms.map(async p => {
+          const creds = ch[p]?.credentials || {};
+          if (!Object.keys(creds).length) {
+            results[p] = { success: false, status: 'NOT CONFIGURED' };
+            return;
+          }
+          try {
+            const res = await fetch(`/api/destinations/${encodeURIComponent(destId)}/test-channel/${p}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(creds)
+            }).then(r => r.json());
+            results[p] = res.success
+              ? { success: true, account: res.accountName || res.handle || 'LIVE' }
+              : { success: false, error: res.error || 'Failed' };
+          } catch (e) {
+            results[p] = { success: false, error: e.message };
+          }
+        }));
+        document.getElementById('diag-title').textContent = `Live Test Result: ${dest.name || destId}`;
+        pre.textContent = JSON.stringify({ destinationId: destId, results }, null, 2);
+      } catch (err) {
+        pre.textContent = 'Test error: ' + err.message;
+      }
+    }
+
+    function copySummaryReport() {
+      if (!reportData) return;
+      const s = reportData.summary;
+      const pendFb = reportData.items.filter(x => x.fbStatus.startsWith('⏳ PENDING PORTFOLIO')).map(x => `${x.id} (${x.fbPid})`).join(', ');
+      const txt = [
+        `LexaTrip Live Status Report (${reportData.syncedAtIST})`,
+        `Destinations: ${s.totalDestinations}`,
+        `Facebook: ${s.uniqueFbLive} Live | ${s.pendingFbCount} Personal Pending (${pendFb})`,
+        `Instagram: ${s.uniqueIgLive} Live`,
+        `YouTube: ${s.uniqueYtLive}/${s.uniqueYtLive + s.uniqueYtPending} Live`,
+        `Blogger: ${s.uniqueBloggerLive}/${s.uniqueBloggerLive} Live`,
+        `Telegram: ${s.telegramConfigured} Configured | LinkedIn: ${s.linkedinLive} Live`
+      ].join('\n');
+      navigator.clipboard?.writeText(txt);
+      alert('Report copied to clipboard!');
+    }
+
+    function copyDiag() {
+      navigator.clipboard?.writeText(document.getElementById('diag-pre').textContent || '');
+    }
+
+    async function loadSheet(verify = false) {
+      const btn = document.getElementById('btn-verify');
+      if (btn && verify) btn.textContent = 'Verifying...';
+      try {
+        const res = await fetch('/api/tracker/status' + (verify ? '?verify=1' : ''));
+        reportData = await res.json();
+        document.getElementById('sync-meta').textContent = `Last Synced: ${reportData.syncedAtIST} · ${reportData.summary.totalDestinations} Destinations · Live Server Data`;
+        renderKpis();
+        renderRows();
+      } finally {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Live Re-Verify</span>';
+      }
+    }
+
+    loadSheet(false);
+  </script>
+</body>
+</html>
