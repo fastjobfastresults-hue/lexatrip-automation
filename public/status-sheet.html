@@ -95,6 +95,7 @@
           <button onclick="document.getElementById('diag-box').classList.add('hidden')" class="px-2 py-1 text-slate-400 hover:text-white">&times;</button>
         </div>
       </div>
+      <div id="diag-reasons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2"></div>
       <pre id="diag-pre" class="text-[11px] text-slate-300 whitespace-pre-wrap font-mono bg-black/30 p-2 rounded-lg"></pre>
     </div>
 
@@ -200,7 +201,7 @@
       });
 
       document.getElementById('sheet-body').innerHTML = filtered.map((it, i) => `
-        <tr class="hover:bg-white/[0.03] transition">
+        <tr onclick="showRowDetails('${escapeHtml(it.id)}')" class="hover:bg-white/[0.05] transition cursor-pointer" title="Click row to view exact connected accounts & error reasons">
           <td class="px-3 py-2 text-slate-500 font-mono">${i + 1}</td>
           <td class="px-3 py-2">
             <div class="font-bold text-white whitespace-nowrap">${escapeHtml(it.name)}</div>
@@ -215,12 +216,43 @@
           <td class="px-3 py-2">${badgeHtml(it.tgStatus, it.tgId)}</td>
           <td class="px-3 py-2">${badgeHtml(it.liStatus)}</td>
           <td class="px-3 py-2">${badgeHtml(it.pinStatus)}</td>
-          <td class="px-3 py-2 text-[11px] text-slate-300 max-w-[210px]">${escapeHtml(it.nextAction)}</td>
+          <td class="px-3 py-2 text-[11px] text-slate-300 max-w-[240px]">${escapeHtml(it.nextAction)}</td>
           <td class="px-3 py-2">
-            <button onclick="runRowLiveTest('${escapeHtml(it.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/30 font-bold whitespace-nowrap">⚡ Test</button>
+            <button onclick="event.stopPropagation(); runRowLiveTest('${escapeHtml(it.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/30 font-bold whitespace-nowrap">⚡ Test</button>
           </td>
         </tr>
       `).join('');
+    }
+
+    function showRowDetails(destId) {
+      const it = (reportData?.items || []).find(x => x.id === destId);
+      if (!it) return;
+      const box = document.getElementById('diag-box');
+      const grid = document.getElementById('diag-reasons-grid');
+      const pre = document.getElementById('diag-pre');
+      document.getElementById('diag-title').textContent = `📌 ${it.name} — सोशल मीडिया स्टेटस व शॉर्ट कारण`;
+      const cards = [
+        ['Facebook', it.fbStatus, it.fbName || it.fbPid, it.reasons?.facebook],
+        ['Instagram', it.igStatus, it.igHandle || it.igId, it.reasons?.instagram],
+        ['YouTube', it.ytStatus, it.ytTitle || it.ytCid, it.reasons?.youtube],
+        ['Blogger', it.blStatus, it.blogDomain || it.blId, it.reasons?.blogger],
+        ['Telegram', it.tgStatus, it.tgId, it.reasons?.telegram],
+        ['LinkedIn', it.liStatus, '', it.reasons?.linkedin],
+        ['Pinterest', it.pinStatus, '', it.reasons?.pinterest]
+      ];
+      grid.innerHTML = cards.map(([plat, st, sub, reason]) => `
+        <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white">${plat}</span>
+            ${badgeHtml(st)}
+          </div>
+          ${sub ? `<div class="text-[10px] text-slate-400 font-mono truncate">${escapeHtml(sub)}</div>` : ''}
+          <div class="text-[11px] text-slate-200">${escapeHtml(reason || st)}</div>
+        </div>
+      `).join('');
+      pre.textContent = JSON.stringify({ destinationId: it.id, name: it.name, reasons: it.reasons }, null, 2);
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     async function runRowLiveTest(destId) {

@@ -121,8 +121,9 @@ app.get(['/status-sheet', '/tracker'], (req, res) => {
 
 async function buildLiveServerTrackerReport(req) {
   const destinations = db.getDestinations ? db.getDestinations() : [];
+  const settings = db.getSettings ? db.getSettings() : {};
   const data = db.getData ? db.getData() : {};
-  const metaToken = data?.masterCredentials?.metaToken || process.env.META_MASTER_TOKEN || '';
+  const metaToken = settings?.meta?.masterUserToken || settings?.meta?.lifetimePageToken || data?.masterCredentials?.metaToken || process.env.META_MASTER_TOKEN || '';
   const host = req.get('host') || 'lexa-trip-automation.onrender.com';
   const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
   const sourceUrl = `${protocol}://${host}`;

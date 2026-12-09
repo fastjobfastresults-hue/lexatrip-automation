@@ -236,11 +236,54 @@ async function buildTrackerReport({
     else if (hasTg) overallStatus = '🟡 TELEGRAM ONLY';
 
     const nextActions = [];
-    if (fbStatus.startsWith('⏳')) nextActions.push('Share FB Page to Master Portfolio');
-    if (igStatus === '⏳ PENDING IG LINK ON PAGE') nextActions.push('Link IG to FB Page');
-    if (ytStatus.startsWith('⏳ PENDING OAUTH')) nextActions.push('Connect YT Brand Channel');
-    if (tgStatus.startsWith('⏳')) nextActions.push('Add TG Channel ID');
-    if (!nextActions.length && overallStatus.startsWith('🟡 PARTIAL')) nextActions.push('Create YT/Blogger/TG if needed');
+    if (fbStatus.startsWith('⏳ PENDING PORTFOLIO')) nextActions.push(`FB पेज (${fbPid}) Portfolio में जोड़ें`);
+    else if (fbStatus.startsWith('⏳')) nextActions.push('FB पेज बनाएँ/जोड़ें');
+    if (igStatus === '⏳ PENDING IG LINK ON PAGE') nextActions.push('FB पेज से IG जोड़ें');
+    if (ytStatus.startsWith('⏳ PENDING OAUTH')) nextActions.push('YouTube OAuth जोड़ें');
+    if (tgStatus.startsWith('⏳')) nextActions.push('Telegram Channel ID (-100...) जोड़ें');
+    if (pinCreds.accessToken) nextActions.push('Pinterest टोकन 401 रिफ्रेश करें');
+
+    const reasons = {
+      facebook: fbStatus.startsWith('✅')
+        ? '✅ लाइव — System User Never-Expiring टोकन सक्रिय'
+        : isFbFallback
+          ? '🔁 डिफ़ॉल्ट Jaisalmer ID लगा है — अलग FB पेज अभी नहीं बना'
+          : fbStatus.startsWith('⏳ PENDING PORTFOLIO')
+            ? `⏳ पर्सनल पेज (${fbPid}) अभी Business Portfolio (1122736024058448) में ऐड बाकी है`
+            : '⏳ इस शहर का Facebook पेज अभी नहीं बना / ID मैप नहीं',
+      instagram: igStatus.startsWith('✅')
+        ? '✅ लाइव — IG Business अकाउंट FB पेज से सक्रिय'
+        : isIgFallback
+          ? '🔁 डिफ़ॉल्ट Jaisalmer IG लगा है — अलग IG अभी नहीं बना'
+          : igStatus === '⏳ PENDING IG LINK ON PAGE'
+            ? '⏳ इस Facebook पेज से Instagram Business जुड़ा नहीं है'
+            : igStatus.startsWith('⏳ PENDING PORTFOLIO')
+              ? '⏳ FB पेज Portfolio में जुड़ते ही Instagram ऑटो-लाइव होगा'
+              : '⏳ Instagram अकाउंट अभी मैप नहीं',
+      youtube: ytStatus.startsWith('✅')
+        ? '✅ लाइव — YouTube Brand Channel OAuth टोकन सक्रिय'
+        : isYtFallback
+          ? '🔁 डिफ़ॉल्ट Jaisalmer चैनल लगा है — अलग YouTube चैनल अभी नहीं बना'
+          : ytStatus.startsWith('⏳ PENDING OAUTH')
+            ? '⏳ YouTube Brand Channel OAuth कनेक्ट होना बाकी'
+            : '⏳ इस शहर का अलग YouTube चैनल अभी नहीं बना',
+      blogger: blStatus.startsWith('✅')
+        ? '✅ लाइव — infolexatrip@gmail.com से फुल पब्लिशिंग चालू'
+        : isBlogFallback
+          ? '🔁 डिफ़ॉल्ट Jaisalmer ब्लॉग लगा है — अलग ब्लॉग अभी नहीं बना'
+          : blStatus.startsWith('➖')
+            ? '➖ इस शहर का Blogger ब्लॉग अभी नहीं बना'
+            : '⏳ Blogger OAuth पेंडिंग है',
+      telegram: hasTg
+        ? `✅ लाइव — Telegram चैनल ID (${tgId}) मैप्ड`
+        : '⏳ Telegram Channel ID (-100...) अभी इस शहर में सेट नहीं है',
+      linkedin: hasLi
+        ? '✅ लाइव — LinkedIn प्रोफ़ाइल टोकन सक्रिय'
+        : '⏳ LinkedIn प्रोफ़ाइल/कंपनी पेज टोकन अभी नहीं जुड़ा',
+      pinterest: pinCreds.accessToken
+        ? '⚠️ टोकन एक्सपायर (401) — नया Pinterest OAuth टोकन लगाना बाकी'
+        : '⏳ Pinterest OAuth टोकन अभी सेट नहीं है'
+    };
 
     const fbName = fbPageMeta?.name || ch.facebook?.name || '';
     const igHandle = fbPageMeta?.instagram_business_account?.username
@@ -264,6 +307,7 @@ async function buildTrackerReport({
         blStatus, blogDomain, blId,
         tgStatus, tgId,
         liStatus, pinStatus, threadsStatus,
+        reasons,
         nextAction: nextActions.join(' | ') || '✅ Ready'
       },
       row: [

@@ -23,8 +23,8 @@
     "maxDelaySeconds": 25,
     "headless": true,
     "browserChannel": "msedge",
-    "lastSlotTriggered": "2026-12-08 17:00",
-    "lastHarvestSlotTriggered": "2026-12-09 01:30"
+    "lastSlotTriggered": "2026-12-09 12:30",
+    "lastHarvestSlotTriggered": "2026-12-09 13:30"
   },
   "profiles": [
     {
